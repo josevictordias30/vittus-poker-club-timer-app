@@ -61,21 +61,23 @@ export function BreakScreen({ state, now, onEndBreak, onUndo, onEndTournament, o
         <h2>Troca de fichas</h2>
         <div className="removed-chips">
           <span>Saem do jogo:</span>
-          {brk.removedChips.map((c) => (
-            <Chip key={c} value={c} size="lg" showValue />
-          ))}
+          <span className="removed-chips__list">
+            {brk.removedChips.map((c) => (
+              <Chip key={c} value={c} size="lg" />
+            ))}
+          </span>
         </div>
         <ul className="exchanges">
           {brk.exchanges.map((ex) => (
             <li key={`${ex.count}x${ex.value}-${ex.becomes}`}>
               <span className="exchanges__from">
-                {ex.count} × <Chip value={ex.value} showValue />
+                {ex.count} × <Chip value={ex.value} />
               </span>
               <span className="exchanges__arrow" aria-hidden="true">
                 →
               </span>
               <span className="exchanges__to">
-                1 × <Chip value={ex.becomes} showValue />
+                1 × <Chip value={ex.becomes} />
               </span>
             </li>
           ))}
