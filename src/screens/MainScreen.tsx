@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import { approxDuration, chips, clock, money, plural } from '../format'
 import type { Level } from '../tournament/config'
 import {
@@ -9,6 +9,7 @@ import {
   estimates,
   getFormat,
   handsRemainingInLevel,
+  hasPrizes,
   nextElimination,
   nextLevel,
   upcomingBreak,
@@ -85,10 +86,7 @@ export function MainScreen({
           {level.extra && <span className="tag">extra</span>}
           {state.paused && <span className="tag">relógio pausado</span>}
         </p>
-        <p className="level__blinds">
-          <BlindsText level={level} />
-        </p>
-        <p className="level__ante">Ante {chips(level.ante)} · pago pelo big blind</p>
+        <LevelValues level={level} />
 
         <HandProgress handsInLevel={state.handsInLevel} handsPerLevel={format.handsPerLevel} final={remaining === null} />
 
@@ -186,14 +184,18 @@ export function MainScreen({
 
         <section className="panel">
           <h2>Premiação</h2>
-          <ol className="payouts payouts--compact">
-            {payouts.map((p) => (
-              <li key={p.place}>
-                <span className="payouts__place">{p.place}º</span>
-                <span className="payouts__amount">{money(p.amount)}</span>
-              </li>
-            ))}
-          </ol>
+          {hasPrizes(state) ? (
+            <ol className="payouts payouts--compact">
+              {payouts.map((p) => (
+                <li key={p.place}>
+                  <span className="payouts__place">{p.place}º</span>
+                  <span className="payouts__amount">{money(p.amount)}</span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="muted">Sem premiação: buy-in zero.</p>
+          )}
         </section>
 
         <EndTournamentButton onEndTournament={onEndTournament} />
@@ -218,6 +220,29 @@ export function EndTournamentButton({ onEndTournament }: { onEndTournament: () =
     >
       Encerrar torneio
     </button>
+  )
+}
+
+/**
+ * Blinds e BB Ante com o mesmo destaque: números do mesmo tamanho, cada um com sua legenda.
+ * O tamanho se ajusta ao texto mais longo (ex.: "1.000/2.000"), para caber em qualquer largura.
+ */
+function LevelValues({ level }: { level: Level }) {
+  const blindsText = `${chips(level.smallBlind)}/${chips(level.bigBlind)}`
+  const style = { '--chars': blindsText.length } as CSSProperties
+  return (
+    <div className="level__values" style={style}>
+      <div className="level__value">
+        <span className="level__caption">Blinds</span>
+        <span className="level__number">
+          <BlindsText level={level} />
+        </span>
+      </div>
+      <div className="level__value">
+        <span className="level__caption">Big Blind Ante</span>
+        <span className="level__number">{chips(level.ante)}</span>
+      </div>
+    </div>
   )
 }
 

@@ -1,6 +1,13 @@
-import { clock, money } from '../format'
+import { clock, money, plural } from '../format'
+import {
+  computePayouts,
+  currentLevel,
+  getFormat,
+  hasPrizes,
+  playElapsedMs,
+  type TournamentState,
+} from '../tournament/engine'
 import { Brand } from './Brand'
-import { computePayouts, currentLevel, getFormat, playElapsedMs, type TournamentState } from '../tournament/engine'
 
 interface Props {
   state: TournamentState
@@ -16,23 +23,29 @@ export function FinishedScreen({ state, now, onUndo, onNewTournament }: Props) {
       <header className="setup__header">
         <Brand size="lg" />
         <h1>Torneio encerrado</h1>
-        <p className="muted">
-          {format.label} · {state.totalHands} mãos · terminou no nível {currentLevel(state).number} · tempo de jogo{' '}
-          {clock(playElapsedMs(state, now))}
-        </p>
+        <ul className="tournament-info" aria-label="Resumo do torneio">
+          <li>{format.label}</li>
+          <li>{plural(state.totalHands, 'mão', 'mãos')}</li>
+          <li>Terminou no nível {currentLevel(state).number}</li>
+          <li>Tempo de jogo {clock(playElapsedMs(state, now))}</li>
+        </ul>
       </header>
 
       <section className="panel">
         <h2>Premiação</h2>
-        <ol className="payouts">
-          {computePayouts(state.buyIn, state.formatId).map((p) => (
-            <li key={p.place}>
-              <span className="payouts__place">{p.place}º</span>
-              <span className="payouts__amount">{money(p.amount)}</span>
-              <span className="payouts__pct">{p.percent}%</span>
-            </li>
-          ))}
-        </ol>
+        {hasPrizes(state) ? (
+          <ol className="payouts">
+            {computePayouts(state.buyIn, state.formatId).map((p) => (
+              <li key={p.place}>
+                <span className="payouts__place">{p.place}º</span>
+                <span className="payouts__amount">{money(p.amount)}</span>
+                <span className="payouts__pct">{p.percent}%</span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="muted">Sem premiação: buy-in zero.</p>
+        )}
       </section>
 
       <div className="finished__actions">

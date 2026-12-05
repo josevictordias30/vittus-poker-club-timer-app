@@ -107,8 +107,20 @@ describe('início do torneio', () => {
     expect(nextLevel(s)?.number).toBe(3)
   })
 
-  it('recusa buy-in inválido', () => {
-    expect(() => createTournament({ formatId: 'nine', buyIn: 0, now: T0 })).toThrow()
+  it('recusa buy-in negativo ou inválido', () => {
+    expect(() => createTournament({ formatId: 'nine', buyIn: -1, now: T0 })).toThrow()
+    expect(() => createTournament({ formatId: 'nine', buyIn: Number.NaN, now: T0 })).toThrow()
+  })
+
+  it('aceita buy-in zero: sem premiação e sem confirmação nas eliminações', () => {
+    let s = createTournament({ formatId: 'nine', buyIn: 0, now: T0 })
+    expect(prizePool(0, 'nine')).toBe(0)
+    expect(computePayouts(0, 'nine').map((p) => p.amount)).toEqual([0, 0, 0])
+    for (let i = 0; i < 7; i++) {
+      expect(nextElimination(s).needsConfirmation).toBe(false)
+      s = eliminatePlayer(s, T0)
+    }
+    expect(s.playersRemaining).toBe(2)
   })
 })
 

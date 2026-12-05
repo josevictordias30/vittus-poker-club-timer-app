@@ -3,7 +3,7 @@
 //
 // Saídas:
 //   public/chips/<valor>.webp  — cada ficha recortada em círculo, fundo transparente
-//   public/icon.png            — a logo sobre o fundo escuro, base dos ícones do app
+//   public/icon.png            — a logo da ficha de 100 sobre o preto da paleta (#252628), base dos ícones
 
 import sharp from 'sharp'
 
@@ -47,38 +47,57 @@ async function chipImages() {
   }
 }
 
-/** Ficha de 100 sem o número: o miolo é pintado na cor da ficha e o emblema é recentralizado. */
-async function blankChip() {
-  const chip = await crop(CHIPS.find((c) => c.value === 100))
-  const body = 'rgb(25,25,26)' // cor medida no miolo da ficha preta
-  const disc = Buffer.from(
-    `<svg width="${D}" height="${D}"><defs><radialGradient id="g"><stop offset="0.93" stop-color="${body}"/>` +
-      `<stop offset="1" stop-color="${body}" stop-opacity="0"/></radialGradient></defs>` +
-      `<circle cx="${D / 2}" cy="${D / 2}" r="146" fill="url(#g)"/></svg>`,
-  )
-  const ex = { left: 103, top: 96, width: 230, height: 140 } // coroa + VITTUS + POKER CLUB
-  const fade = Buffer.from(
-    `<svg width="${ex.width}" height="${ex.height}"><defs><radialGradient id="f" r="60%">` +
-      `<stop offset="0.75" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>` +
-      `<rect width="100%" height="100%" fill="url(#f)"/></svg>`,
-  )
-  const emblem = await sharp(chip).extract(ex).ensureAlpha().composite([{ input: fade, blend: 'dest-in' }]).png().toBuffer()
-  return sharp(chip)
-    .composite([
-      { input: disc, left: 0, top: 0 },
-      { input: emblem, left: Math.round(D / 2 - ex.width / 2), top: Math.round(D / 2 - ex.height / 2) },
-      { input: circleMask(D, R), blend: 'dest-in' },
-    ])
+/**
+ * Logo da ficha de 100 (coroa + VITTUS + POKER CLUB) com fundo transparente.
+ * Separa os traços em creme do corpo escuro da ficha pela luminosidade, só dentro do miolo
+ * (sem o anel interno e sem o número), e recorta até onde há desenho.
+ */
+async function chipLogo() {
+  const { data } = await sharp(await crop(CHIPS.find((c) => c.value === 100)))
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+  const out = Buffer.alloc(D * D * 4)
+  let x0 = D
+  let y0 = D
+  let x1 = 0
+  let y1 = 0
+  for (let y = 0; y < D; y++) {
+    for (let x = 0; x < D; x++) {
+      const i = (y * D + x) * 3
+      const o = (y * D + x) * 4
+      const [r, g, b] = [data[i], data[i + 1], data[i + 2]]
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b
+      // Miolo da ficha: dentro do anel interno (raio ~136) e acima do número (que começa em y ~250).
+      const inEmblem = Math.hypot(x - D / 2, y - D / 2) < 128 && y < 244
+      // Corpo da ficha (lum ~25) fica transparente; creme (lum > 155) fica opaco; bordas suaves no meio.
+      const alpha = inEmblem ? Math.min(1, Math.max(0, (lum - 55) / 100)) : 0
+      out.set([r, g, b, Math.round(alpha * 255)], o)
+      if (alpha > 0.2) {
+        x0 = Math.min(x0, x)
+        y0 = Math.min(y0, y)
+        x1 = Math.max(x1, x)
+        y1 = Math.max(y1, y)
+      }
+    }
+  }
+  const pad = 4
+  return sharp(out, { raw: { width: D, height: D, channels: 4 } })
+    .extract({ left: x0 - pad, top: y0 - pad, width: x1 - x0 + 2 * pad, height: y1 - y0 + 2 * pad })
     .png()
     .toBuffer()
 }
 
 async function appIcon() {
-  const blank = await blankChip()
-  // Ícone: ficha com 400 px de diâmetro sobre 512 px de fundo escuro (dentro da zona segura dos ícones "maskable").
-  const chip400 = await sharp(blank).resize(400, 400).png().toBuffer()
-  await sharp({ create: { width: 512, height: 512, channels: 4, background: '#1b1b1d' } })
-    .composite([{ input: chip400, left: 56, top: 56 }])
+  const logo = await chipLogo()
+  const { width, height } = await sharp(logo).metadata()
+  // 330 px de largura num quadro de 512: cabe no círculo seguro dos ícones "maskable" (raio 205).
+  const W = 330
+  const H = Math.round((W * height) / width)
+  const scaled = await sharp(logo).resize(W, H, { kernel: 'lanczos3' }).png().toBuffer()
+  // Fundo: a ficha de 100 da paleta oficial (#252628).
+  await sharp({ create: { width: 512, height: 512, channels: 4, background: '#252628' } })
+    .composite([{ input: scaled, left: Math.round((512 - W) / 2), top: Math.round((512 - H) / 2) }])
     .png()
     .toFile('public/icon.png')
 }
