@@ -10,14 +10,20 @@ import {
   currentLevel,
   eliminatePlayer,
   endBreak,
+  extendBreak,
   estimates,
   handsRemainingInLevel,
   handsUntilExpectedEnd,
   handsUntilNextBreak,
   nextHand,
+  nextElimination,
   nextLevel,
+  pauseClock,
+  positionForTotalHands,
   playElapsedMs,
   prizePool,
+  resumeClock,
+  setTotalHands,
   totalChips,
   undo,
   type TournamentState,
@@ -266,5 +272,131 @@ describe('premiação', () => {
       }
     }
     expect(computePayouts(15, 'nine').map((p) => p.amount)).toEqual([67.5, 40.5, 27])
+  })
+})
+
+describe('pausar o relógio', () => {
+  it('não conta o tempo pausado e não muda a contagem de mãos', () => {
+    let s = start('nine')
+    s = nextHand(s, T0 + 60_000)
+    s = pauseClock(s, T0 + 60_000)
+    expect(s.paused).toBe(true)
+    expect(playElapsedMs(s, T0 + 10 * 60_000)).toBe(60_000)
+    expect(s.totalHands).toBe(1)
+    s = resumeClock(s, T0 + 10 * 60_000)
+    expect(playElapsedMs(s, T0 + 11 * 60_000)).toBe(2 * 60_000)
+  })
+
+  it('jogar uma mão retoma o relógio sozinho', () => {
+    let s = pauseClock(start('nine'), T0)
+    s = nextHand(s, T0 + 5 * 60_000)
+    expect(s.paused).toBe(false)
+    expect(playElapsedMs(s, T0 + 6 * 60_000)).toBe(60_000)
+  })
+
+  it('desfazer não retoma um relógio pausado', () => {
+    let s = nextHand(start('nine'), T0)
+    s = pauseClock(s, T0)
+    s = undo(s, T0 + 60_000)
+    expect(s.paused).toBe(true)
+    expect(playElapsedMs(s, T0 + 5 * 60_000)).toBe(0)
+  })
+
+  it('só pausa durante o jogo', () => {
+    let s = start('nine')
+    for (let i = 0; i < 54; i++) s = nextHand(s, T0)
+    expect(s.phase).toBe('break')
+    expect(pauseClock(s, T0)).toBe(s)
+  })
+})
+
+describe('+5 min no intervalo', () => {
+  function inBreakAt(now: number) {
+    let s = start('nine')
+    for (let i = 0; i < 54; i++) s = nextHand(s, now)
+    return s
+  }
+
+  it('soma minutos ao cronômetro', () => {
+    let s = inBreakAt(T0)
+    s = extendBreak(s, 5, T0 + 60_000)
+    expect(breakRemainingMs(s, T0 + 60_000)).toBe(14 * 60_000)
+  })
+
+  it('se o cronômetro já zerou, os minutos contam a partir de agora', () => {
+    let s = inBreakAt(T0)
+    const late = T0 + 13 * 60_000
+    expect(breakRemainingMs(s, late)).toBe(0)
+    s = extendBreak(s, 5, late)
+    expect(breakRemainingMs(s, late)).toBe(5 * 60_000)
+  })
+
+  it('o próximo intervalo começa sem os minutos extras', () => {
+    let s = extendBreak(inBreakAt(T0), 5, T0)
+    s = endBreak(s, T0)
+    for (let i = 0; i < 9 * 4; i++) s = nextHand(s, T0) // até o fim do nível 10, sem encerrar o intervalo
+    expect(s.phase).toBe('break')
+    expect(s.activeBreak).toBe(1)
+    expect(s.breakExtraMs).toBe(0)
+    expect(breakRemainingMs(s, T0)).toBe(10 * 60_000)
+  })
+})
+
+describe('ajustar mãos', () => {
+  it('a posição sai do total de mãos, nos dois formatos', () => {
+    expect(positionForTotalHands('nine', 0)).toEqual({ levelIndex: 0, handsInLevel: 0 })
+    expect(positionForTotalHands('nine', 20)).toEqual({ levelIndex: 2, handsInLevel: 2 })
+    expect(positionForTotalHands('six', 13)).toEqual({ levelIndex: 2, handsInLevel: 1 })
+    // Último nível: continua contando sem subir.
+    expect(positionForTotalHands('nine', 9 * 18 + 30)).toEqual({ levelIndex: 18, handsInLevel: 30 })
+  })
+
+  it('bate com a contagem mão a mão', () => {
+    const counted = play(start('six'), 77)
+    expect(positionForTotalHands('six', 77)).toEqual({
+      levelIndex: counted.levelIndex,
+      handsInLevel: counted.handsInLevel,
+    })
+  })
+
+  it('corrige para mais e para menos, e pode ser desfeito', () => {
+    let s = play(start('nine'), 5)
+    s = setTotalHands(s, 12, T0)
+    expect(currentLevel(s).number).toBe(2)
+    expect(s.handsInLevel).toBe(3)
+    s = setTotalHands(s, 7, T0)
+    expect(currentLevel(s).number).toBe(1)
+    expect(s.handsInLevel).toBe(7)
+    s = undo(s, T0)
+    expect(s.totalHands).toBe(12)
+  })
+
+  it('nunca abre um intervalo e não aceita número negativo', () => {
+    let s = setTotalHands(start('nine'), 60, T0)
+    expect(s.phase).toBe('playing')
+    expect(currentLevel(s).number).toBe(7)
+    s = setTotalHands(s, -5, T0)
+    expect(s.totalHands).toBe(0)
+  })
+})
+
+describe('confirmar eliminações que mexem na premiação', () => {
+  it('9 jogadores: pede confirmação a partir da bolha (4º lugar)', () => {
+    let s = start('nine')
+    for (let i = 0; i < 4; i++) {
+      expect(nextElimination(s).needsConfirmation).toBe(false)
+      s = eliminatePlayer(s, T0)
+    }
+    expect(nextElimination(s)).toEqual({ place: 5, payout: null, needsConfirmation: false })
+    s = eliminatePlayer(s, T0)
+    expect(nextElimination(s)).toEqual({ place: 4, payout: null, needsConfirmation: true })
+    s = eliminatePlayer(s, T0)
+    expect(nextElimination(s)).toMatchObject({ place: 3, payout: { amount: 18 }, needsConfirmation: true })
+  })
+
+  it('6 jogadores: bolha no 3º lugar', () => {
+    let s = start('six')
+    for (let i = 0; i < 3; i++) s = eliminatePlayer(s, T0)
+    expect(nextElimination(s)).toEqual({ place: 3, payout: null, needsConfirmation: true })
   })
 })

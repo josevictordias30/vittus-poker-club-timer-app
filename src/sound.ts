@@ -55,7 +55,28 @@ export function unlockAudio(): void {
   if (ctx && ctx.state === 'suspended') void ctx.resume()
 }
 
+/**
+ * Vibração de cada alerta (ms: vibra, pausa, vibra...). Funciona no Android;
+ * o Safari do iPhone não permite vibrar pelo navegador, então lá fica só o som.
+ */
+const VIBRATIONS: Record<AlertKind, number[]> = {
+  lastHand: [120, 120, 120],
+  levelUp: [200, 100, 200, 100, 400],
+  break: [600, 200, 600],
+  breakOver: [200, 120, 200, 120, 600],
+}
+
+/** Toca o alerta e vibra o aparelho (quando ele permite). */
 export function playAlert(kind: AlertKind): void {
+  try {
+    navigator.vibrate?.(VIBRATIONS[kind])
+  } catch {
+    // Alguns navegadores recusam a vibração sem um toque recente: o som continua.
+  }
+  playSound(kind)
+}
+
+function playSound(kind: AlertKind): void {
   const ctx = getContext()
   if (!ctx) return
   if (ctx.state === 'suspended') void ctx.resume()
