@@ -51,7 +51,7 @@ function isTournamentState(value: unknown): value is TournamentState {
   const format = FORMATS[s.formatId]
   return (
     typeof s.buyIn === 'number' &&
-    s.buyIn > 0 &&
+    s.buyIn >= 0 &&
     isInt(s.levelIndex, 0, LEVELS.length - 1) &&
     isInt(s.handsInLevel, 0) &&
     isInt(s.totalHands, 0) &&

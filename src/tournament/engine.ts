@@ -63,7 +63,8 @@ export function createTournament({
   fallbackSecondsPerHand = DEFAULT_SECONDS_PER_HAND,
 }: NewTournamentOptions): TournamentState {
   const format = FORMATS[formatId]
-  if (!(buyIn > 0)) throw new Error('O buy-in precisa ser maior que zero.')
+  // Buy-in zero é permitido (torneio sem premiação); negativo ou inválido, não.
+  if (!(Number.isFinite(buyIn) && buyIn >= 0)) throw new Error('O buy-in não pode ser negativo.')
   if (!(fallbackSecondsPerHand > 0)) throw new Error('O tempo por mão precisa ser maior que zero.')
   return {
     version: 1,
@@ -358,13 +359,22 @@ export interface EliminationOutcome {
   place: number
   /** Prêmio dessa posição, ou null se ficou fora da premiação. */
   payout: Payout | null
-  /** A eliminação mexe na premiação (bolha ou dentro dos premiados): pedir confirmação. */
+  /**
+   * A eliminação mexe na premiação (bolha ou dentro dos premiados): pedir confirmação.
+   * Com buy-in zero não há prêmio em jogo, então nunca pede.
+   */
   needsConfirmation: boolean
+}
+
+/** Há dinheiro em jogo (buy-in maior que zero). */
+export function hasPrizes(state: TournamentState): boolean {
+  return prizePool(state.buyIn, state.formatId) > 0
 }
 
 /** O que acontece se o próximo jogador for eliminado agora. */
 export function nextElimination(state: TournamentState): EliminationOutcome {
   const place = state.playersRemaining
+  if (!hasPrizes(state)) return { place, payout: null, needsConfirmation: false }
   const payouts = computePayouts(state.buyIn, state.formatId)
   return {
     place,

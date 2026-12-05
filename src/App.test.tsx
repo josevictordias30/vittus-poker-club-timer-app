@@ -42,7 +42,7 @@ function wait(ms: number) {
 }
 
 function blinds() {
-  return document.querySelector('.level__blinds')?.textContent
+  return document.querySelector('.level__number')?.textContent
 }
 
 function remainingText() {
@@ -167,5 +167,35 @@ describe('encerrar torneio', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Encerrar torneio' }))
     expect(confirmSpy).toHaveBeenCalled()
     expect(screen.getByRole('heading', { name: 'Novo torneio' })).toBeTruthy()
+  })
+})
+
+describe('buy-in zero', () => {
+  it('começa o torneio sem premiação e sem confirmar eliminações', () => {
+    render(<App />)
+    fireEvent.change(screen.getByLabelText('Buy-in (R$)'), { target: { value: '0' } })
+    expect(screen.getByText('Sem premiação: buy-in zero.')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Começar torneio' }))
+
+    expect(screen.getByText('Sem premiação: buy-in zero.')).toBeTruthy()
+    for (let i = 0; i < 8; i++) fireEvent.click(screen.getByRole('button', { name: 'Registrar eliminação' }))
+    expect(confirmSpy).not.toHaveBeenCalled()
+    expect(screen.getByRole('heading', { name: 'Torneio encerrado' })).toBeTruthy()
+  })
+
+  it('campo vazio não é aceito como zero', () => {
+    render(<App />)
+    fireEvent.change(screen.getByLabelText('Buy-in (R$)'), { target: { value: '' } })
+    expect((screen.getByRole('button', { name: 'Começar torneio' }) as HTMLButtonElement).disabled).toBe(true)
+  })
+})
+
+describe('cartão do nível', () => {
+  it('mostra blinds e BB ante com o mesmo destaque', () => {
+    startTournament()
+    const numbers = [...document.querySelectorAll('.level__number')].map((n) => n.textContent)
+    expect(numbers).toEqual(['10/20', '20'])
+    const captions = [...document.querySelectorAll('.level__caption')].map((n) => n.textContent)
+    expect(captions).toEqual(['Blinds', 'Big Blind Ante'])
   })
 })

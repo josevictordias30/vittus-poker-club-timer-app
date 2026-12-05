@@ -10,6 +10,9 @@ interface Props {
   onStart: (options: { formatId: FormatId; buyIn: number; fallbackSecondsPerHand: number }) => void
 }
 
+/** Regras fixas dos torneios do clube, mostradas numa grade 2 × 2 no cabeçalho. */
+const TOURNAMENT_INFO = ["No Limit Hold'em", 'Mesa única', 'Freezeout', 'Big Blind Ante']
+
 export function SetupScreen({ onStart }: Props) {
   const [formatId, setFormatId] = useState<FormatId>('nine')
   const [buyInText, setBuyInText] = useState(String(DEFAULT_BUY_IN))
@@ -17,7 +20,8 @@ export function SetupScreen({ onStart }: Props) {
 
   const buyIn = Number(buyInText.replace(',', '.'))
   const seconds = Number(secondsText)
-  const buyInValid = Number.isFinite(buyIn) && buyIn > 0
+  // Zero é permitido (torneio sem premiação); campo vazio, não.
+  const buyInValid = buyInText.trim() !== '' && Number.isFinite(buyIn) && buyIn >= 0
   const secondsValid = Number.isInteger(seconds) && seconds > 0
 
   return (
@@ -25,7 +29,11 @@ export function SetupScreen({ onStart }: Props) {
       <header className="setup__header">
         <Brand size="lg" />
         <h1>Novo torneio</h1>
-        <p className="muted">No Limit Hold'em · mesa única · freezeout · Big Blind Ante</p>
+        <ul className="tournament-info" aria-label="Regras do torneio">
+          {TOURNAMENT_INFO.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
       </header>
 
       <form
@@ -97,7 +105,9 @@ export function SetupScreen({ onStart }: Props) {
 
         <section className="prize-preview" aria-live="polite">
           <h2>Premiação</h2>
-          {buyInValid ? (
+          {buyInValid && buyIn === 0 ? (
+            <p className="muted">Sem premiação: buy-in zero.</p>
+          ) : buyInValid ? (
             <>
               <p className="muted">Total arrecadado: {money(prizePool(buyIn, formatId))}, sem taxa da casa.</p>
               <ol className="payouts">
@@ -111,7 +121,7 @@ export function SetupScreen({ onStart }: Props) {
               </ol>
             </>
           ) : (
-            <p className="error">Informe um buy-in maior que zero.</p>
+            <p className="error">Informe o buy-in (pode ser zero).</p>
           )}
         </section>
 
