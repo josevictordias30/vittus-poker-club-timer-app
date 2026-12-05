@@ -379,23 +379,20 @@ h2 {
   text-align: center;
 }
 
-/* Informações do torneio numa grade 2 × 2, sem espaço sobrando. */
+/* Informações do torneio centralizadas, uma embaixo da outra. */
 .tournament-info {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.2rem 0.5rem;
-  width: 100%;
-  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  text-align: center;
 }
 
 /* Só texto, sem contorno nem fundo (não são botões). */
 .tournament-info li {
-  display: grid;
-  place-items: center;
-  padding: 0.1rem 0.4rem;
   color: var(--muted);
   font-size: 0.9rem;
   font-weight: 500;
@@ -886,11 +883,17 @@ h2 {
   color: var(--muted);
 }
 
+/* Texto à esquerda, fichas que saem à direita. */
 .removed-chips {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 0.75rem;
+}
+
+.removed-chips__list {
+  display: flex;
+  gap: 0.5rem;
 }
 
 .starting-chips {
