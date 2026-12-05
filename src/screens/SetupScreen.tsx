@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { chips, money } from '../format'
 import { DEFAULT_BUY_IN, DEFAULT_SECONDS_PER_HAND, FORMATS, LEVELS, type FormatId } from '../tournament/config'
 import { computePayouts, prizePool } from '../tournament/engine'
+import { ChipCount } from './Chip'
 import { InstallCard } from './InstallAndUpdate'
 
 interface Props {
@@ -57,6 +58,17 @@ export function SetupScreen({ onStart }: Props) {
             )
           })}
         </fieldset>
+
+        <section className="starting-chips">
+          <h2>Fichas por jogador · {chips(FORMATS[formatId].startingStack)}</h2>
+          <ul>
+            {FORMATS[formatId].startingChips.map((c) => (
+              <li key={c.value}>
+                <ChipCount value={c.value} count={c.count} />
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <div className="field-row">
           <label className="field">

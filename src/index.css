@@ -656,20 +656,111 @@ h2 {
   color: var(--brass);
 }
 
+/* Fichas da maleta do clube: corpo na cor do valor, três faixas creme na borda, anel fino e valor em creme. */
 .chip {
+  --chip: #3a3a3a;
+  --cream: #efe3c4;
   display: inline-grid;
   place-items: center;
-  min-width: 2.6rem;
-  height: 2.6rem;
-  padding: 0 0.3rem;
+  width: 2.8rem;
+  height: 2.8rem;
   margin-left: 0.25rem;
   border-radius: 50%;
-  border: 3px dashed color-mix(in srgb, var(--text) 55%, transparent);
-  background: var(--felt-edge);
-  font-size: 0.85rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
+  background:
+    radial-gradient(circle, var(--chip) 0 56%, transparent 57%),
+    radial-gradient(circle, transparent 0 60%, var(--cream) 61% 64%, transparent 65%),
+    conic-gradient(
+      from -14deg,
+      var(--cream) 0 28deg,
+      var(--chip) 28deg 120deg,
+      var(--cream) 120deg 148deg,
+      var(--chip) 148deg 240deg,
+      var(--cream) 240deg 268deg,
+      var(--chip) 268deg
+    );
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.35),
+    0 2px 6px rgb(0 0 0 / 0.45);
+  color: var(--cream);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.5);
   vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.chip--lg {
+  width: 3.6rem;
+  height: 3.6rem;
+  font-size: 1rem;
+}
+
+.chip--5 {
+  --chip: #7d1c22;
+}
+
+.chip--10 {
+  --chip: #1b4566;
+}
+
+.chip--25 {
+  --chip: #1d4a2e;
+}
+
+.chip--50 {
+  --chip: #847a70;
+}
+
+.chip--100 {
+  --chip: #1d1d1f;
+}
+
+.chip--500 {
+  --chip: #44275a;
+}
+
+.chip-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.chip-count .chip {
+  margin-left: 0;
+}
+
+.chip-count__times {
+  color: var(--text);
+}
+
+.removed-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.starting-chips {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.starting-chips h2 {
+  margin-bottom: 0;
+}
+
+.starting-chips ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem 0.75rem;
 }
 
 .steps {

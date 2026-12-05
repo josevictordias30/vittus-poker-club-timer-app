@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { chips, countdown } from '../format'
 import { BREAKS, CHIP_RACE_STEPS } from '../tournament/config'
 import { activeBreak, breakRemainingMs, canUndo, currentLevel, type TournamentState } from '../tournament/engine'
+import { Chip } from './Chip'
 import { BlindsText } from './MainScreen'
 
 interface Props {
@@ -48,10 +49,12 @@ export function BreakScreen({ state, now, onEndBreak, onUndo, controls }: Props)
 
       <section className="panel">
         <h2>Troca de fichas</h2>
-        <p>
-          Saem do jogo as fichas de{' '}
-          <strong>{brk.removedChips.map((c) => chips(c)).join(' e ')}</strong>.
-        </p>
+        <div className="removed-chips">
+          <span>Saem do jogo:</span>
+          {brk.removedChips.map((c) => (
+            <Chip key={c} value={c} size="lg" />
+          ))}
+        </div>
         <ul className="exchanges">
           {brk.exchanges.map((ex) => (
             <li key={`${ex.count}x${ex.value}-${ex.becomes}`}>
@@ -82,8 +85,4 @@ export function BreakScreen({ state, now, onEndBreak, onUndo, controls }: Props)
       </section>
     </main>
   )
-}
-
-function Chip({ value }: { value: number }) {
-  return <span className={`chip chip--${value}`}>{chips(value)}</span>
 }

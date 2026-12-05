@@ -44,6 +44,16 @@ export const LEVELS: readonly Level[] = BLINDS.map(([smallBlind, bigBlind], i) =
   extra: i + 1 >= FIRST_EXTRA_LEVEL,
 }))
 
+/** Fichas da maleta: valor e quantidade (500 fichas de cerâmica). */
+export const CASE_CHIPS: ReadonlyArray<{ value: number; count: number }> = [
+  { value: 5, count: 50 },
+  { value: 10, count: 100 },
+  { value: 25, count: 50 },
+  { value: 50, count: 75 },
+  { value: 100, count: 150 },
+  { value: 500, count: 75 },
+]
+
 export type FormatId = 'nine' | 'six'
 
 export interface Format {
@@ -51,6 +61,8 @@ export interface Format {
   label: string
   players: number
   startingStack: number
+  /** Fichas que cada jogador recebe no início (somam o stack inicial). */
+  startingChips: ReadonlyArray<{ value: number; count: number }>
   /** Número do nível em que o torneio começa. */
   startLevel: number
   handsPerLevel: number
@@ -64,6 +76,14 @@ export const FORMATS: Readonly<Record<FormatId, Format>> = {
     label: '9 jogadores',
     players: 9,
     startingStack: 2000,
+    startingChips: [
+      { value: 5, count: 4 },
+      { value: 10, count: 8 },
+      { value: 25, count: 4 },
+      { value: 50, count: 6 },
+      { value: 100, count: 5 },
+      { value: 500, count: 2 },
+    ],
     startLevel: 1,
     handsPerLevel: 9,
     payoutPercents: [50, 30, 20],
@@ -73,6 +93,14 @@ export const FORMATS: Readonly<Record<FormatId, Format>> = {
     label: '6 jogadores',
     players: 6,
     startingStack: 3000,
+    startingChips: [
+      { value: 5, count: 4 },
+      { value: 10, count: 8 },
+      { value: 25, count: 4 },
+      { value: 50, count: 8 },
+      { value: 100, count: 9 },
+      { value: 500, count: 3 },
+    ],
     startLevel: 2,
     handsPerLevel: 12,
     payoutPercents: [65, 35],
