@@ -3,7 +3,6 @@
 //
 // Saídas:
 //   public/chips/<valor>.webp  — cada ficha recortada em círculo, fundo transparente
-//   public/logo.webp           — a ficha preta (100) sem o número: coroa + VITTUS POKER CLUB
 //   public/icon.png            — a logo sobre o fundo escuro, base dos ícones do app
 
 import sharp from 'sharp'
@@ -74,17 +73,16 @@ async function blankChip() {
     .toBuffer()
 }
 
-async function logoAndIcon() {
+async function appIcon() {
   const blank = await blankChip()
-  await sharp(blank).resize(OUT_SIZE, OUT_SIZE).webp({ quality: 90 }).toFile('public/logo.webp')
   // Ícone: ficha com 400 px de diâmetro sobre 512 px de fundo escuro (dentro da zona segura dos ícones "maskable").
   const chip400 = await sharp(blank).resize(400, 400).png().toBuffer()
-  await sharp({ create: { width: 512, height: 512, channels: 4, background: '#111112' } })
+  await sharp({ create: { width: 512, height: 512, channels: 4, background: '#1b1b1d' } })
     .composite([{ input: chip400, left: 56, top: 56 }])
     .png()
     .toFile('public/icon.png')
 }
 
 await chipImages()
-await logoAndIcon()
-console.log('Fichas, logo e base do ícone geradas em public/.')
+await appIcon()
+console.log('Fichas e base do ícone geradas em public/.')

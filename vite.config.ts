@@ -11,7 +11,7 @@ export default defineConfig({
     VitePWA({
       // Versão nova não recarrega sozinha no meio do torneio: o app avisa e o usuário escolhe.
       registerType: 'prompt',
-      includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png', 'logo.webp', 'chips/*.webp'],
+      includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png', 'chips/*.webp'],
       manifest: {
         name: 'Vittus Poker Club · Blinds',
         short_name: 'Vittus Blinds',
@@ -21,8 +21,8 @@ export default defineConfig({
         scope: './',
         display: 'standalone',
         orientation: 'any',
-        background_color: '#0e0e0f',
-        theme_color: '#0e0e0f',
+        background_color: '#1b1b1d',
+        theme_color: '#1b1b1d',
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },

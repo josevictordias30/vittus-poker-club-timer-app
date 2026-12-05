@@ -1,27 +1,35 @@
 /*
- * Vittus Poker Club — temas tirados das fichas do clube, números grandes, legível de longe.
- * Escuro (padrão): ficha preta de 100. Claro: ficha cinza-taupe de 50. Segue o tema do aparelho.
+ * Vittus Poker Club — temas com a paleta oficial das fichas do clube, números grandes, legível de longe.
+ * Escuro (padrão): ficha de 100. Claro: ficha taupe (50 na foto da maleta). Segue o tema do aparelho.
  * O cartão do nível e o do intervalo são "a ficha": corpo na cor da ficha, texto creme.
  */
 
 :root {
-  /* Ficha de 100: preto com creme. */
-  --bg: #0e0e0f;
-  --glow: #1c1c1f;
-  --surface: #19191b;
-  --surface-2: #222225;
-  --line: #2f2e2c;
-  --text: #f2eadb;
-  --muted: #a59c8f;
-  --accent: #e9dcbc;
-  --accent-strong: #f7efdc;
-  --on-accent: #18171a;
-  --danger: #d0544b;
-  --end: #9a2229;
-  --hero-1: #2c2c2f;
-  --hero-2: #141415;
-  --hero-line: #383733;
-  --cream: #f3e9d2;
+  /* Paleta oficial das fichas. */
+  --chip-taupe: #8f7b70;
+  --chip-red: #590e10;
+  --chip-blue: #14354b;
+  --chip-green: #102f20;
+  --chip-purple: #3e1b3c;
+  --chip-black: #252628;
+  --cream: #f7ddb8;
+
+  /* Tema escuro: ficha de 100 (#252628) com creme. */
+  --bg: color-mix(in srgb, var(--chip-black) 72%, #000);
+  --glow: var(--chip-black);
+  --surface: var(--chip-black);
+  --surface-2: color-mix(in srgb, var(--chip-black) 92%, var(--cream));
+  --line: color-mix(in srgb, var(--chip-black) 84%, var(--cream));
+  --text: color-mix(in srgb, var(--cream) 55%, #fff);
+  --muted: color-mix(in srgb, var(--cream) 62%, var(--chip-black));
+  --accent: var(--cream);
+  --accent-strong: color-mix(in srgb, var(--cream) 60%, #fff);
+  --on-accent: var(--chip-black);
+  --danger: color-mix(in srgb, var(--chip-red) 40%, var(--cream));
+  --end: var(--chip-red);
+  --hero-1: color-mix(in srgb, var(--chip-black) 88%, var(--cream));
+  --hero-2: color-mix(in srgb, var(--chip-black) 75%, #000);
+  --hero-line: color-mix(in srgb, var(--chip-black) 80%, var(--cream));
   --radius: 14px;
 
   color-scheme: dark;
@@ -36,21 +44,21 @@
 
 @media (prefers-color-scheme: light) {
   :root {
-    /* Ficha de 50: taupe com creme. */
-    --bg: #ece6dd;
-    --glow: #f6f1ea;
-    --surface: #f8f4ee;
-    --surface-2: #e7dfd4;
-    --line: #d5cbbe;
-    --text: #29241f;
-    --muted: #6b6258;
-    --accent: #7a7066;
-    --accent-strong: #645b52;
-    --on-accent: #f8f0de;
-    --danger: #a3302c;
-    --hero-1: #8b8176;
-    --hero-2: #6b6259;
-    --hero-line: #7d7469;
+    /* Tema claro: ficha taupe (#8F7B70) com creme (#F7DDB8); texto na cor da ficha de 100. */
+    --bg: color-mix(in srgb, var(--cream) 30%, #fff);
+    --glow: color-mix(in srgb, var(--cream) 12%, #fff);
+    --surface: color-mix(in srgb, var(--cream) 12%, #fff);
+    --surface-2: color-mix(in srgb, var(--cream) 45%, #fff);
+    --line: color-mix(in srgb, var(--chip-taupe) 30%, var(--bg));
+    --text: var(--chip-black);
+    --muted: color-mix(in srgb, var(--chip-taupe) 70%, var(--chip-black));
+    --accent: var(--chip-taupe);
+    --accent-strong: color-mix(in srgb, var(--chip-taupe) 85%, var(--chip-black));
+    --on-accent: var(--cream);
+    --danger: var(--chip-red);
+    --hero-1: var(--chip-taupe);
+    --hero-2: color-mix(in srgb, var(--chip-taupe) 82%, var(--chip-black));
+    --hero-line: color-mix(in srgb, var(--chip-taupe) 85%, var(--chip-black));
     color-scheme: light;
   }
 }
@@ -59,10 +67,10 @@
 .level,
 .break__timer {
   --text: var(--cream);
-  --muted: color-mix(in srgb, var(--cream) 72%, transparent);
-  --accent: #efe3c4;
-  --accent-strong: #fffaf0;
-  --on-accent: #1d1a17;
+  --muted: color-mix(in srgb, var(--cream) 85%, transparent);
+  --accent: var(--cream);
+  --accent-strong: color-mix(in srgb, var(--cream) 55%, #fff);
+  --on-accent: var(--chip-black);
   color: var(--text);
 }
 
@@ -155,11 +163,13 @@ h2 {
   min-width: 0;
 }
 
+/* Coroa vetorial (proporção 460 × 284), na cor de destaque do tema. */
 .brand__logo {
   width: 2.6rem;
-  height: 2.6rem;
+  height: auto;
+  aspect-ratio: 460 / 284;
   flex-shrink: 0;
-  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.35));
+  color: var(--accent);
 }
 
 .brand__text {
@@ -177,17 +187,15 @@ h2 {
   color: var(--accent);
 }
 
+/* Nunca corta com reticências: se faltar espaço, quebra a linha entre "9 jogadores ·" e "R$ 10,00". */
 .brand__sub {
   color: var(--muted);
   font-size: 0.85rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.25;
 }
 
 .brand--lg .brand__logo {
-  width: 4rem;
-  height: 4rem;
+  width: 4.2rem;
 }
 
 .brand--lg .brand__name {
@@ -273,12 +281,12 @@ h2 {
   width: 100%;
   padding: 0.95rem;
   background: var(--end);
-  color: #fbf2e1;
+  color: var(--cream);
   font-size: 1.05rem;
 }
 
 .btn--end:hover {
-  background: color-mix(in srgb, var(--end) 85%, #fff);
+  background: color-mix(in srgb, var(--end) 85%, var(--cream));
 }
 
 .btn--xl {
@@ -899,9 +907,12 @@ h2 {
     gap: 0.6rem;
   }
 
+  .brand {
+    gap: 0.5rem;
+  }
+
   .brand__logo {
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.1rem;
   }
 
   .brand__name {
@@ -1001,6 +1012,128 @@ h2 {
   }
 }
 
+/*
+ * Celular na horizontal (tela baixa): nada importante fica cortado.
+ * O cartão do nível ocupa a coluna da esquerda na altura da tela, fixo.
+ * À direita, os jogadores ficam no topo e o resto (relógio, premiação, encerrar) rola só nessa coluna.
+ */
+@media (orientation: landscape) and (max-height: 540px) {
+  .main {
+    grid-template-columns: minmax(0, 1fr) minmax(250px, 38%);
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100dvh;
+    padding: 0.5rem 0.9rem;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .main .topbar {
+    grid-column: 1 / -1;
+  }
+
+  .btn--icon .btn__label {
+    display: none;
+  }
+
+  .topbar__actions .btn {
+    padding: 0.4rem 0.6rem;
+  }
+
+  .brand__logo {
+    width: 2rem;
+  }
+
+  .main .level {
+    min-height: 0;
+    justify-content: center;
+    gap: 0.15rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .level__label {
+    font-size: 0.75rem;
+  }
+
+  .level__blinds {
+    font-size: clamp(2.4rem, 20vh, 6rem);
+  }
+
+  .level__ante {
+    font-size: 0.9rem;
+  }
+
+  .hands {
+    margin-top: 0.15rem;
+  }
+
+  .hands li {
+    width: 0.7rem;
+    height: 0.7rem;
+  }
+
+  .level__remaining {
+    font-size: 0.9rem;
+  }
+
+  .main .btn--hand {
+    margin: 0.2rem 0;
+    padding: 0.55rem;
+    font-size: 1.25rem;
+  }
+
+  .level__next {
+    font-size: 0.85rem;
+  }
+
+  .main .side {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    gap: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .players {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem 0.75rem;
+    padding: 0.6rem 0.8rem;
+  }
+
+  .players .btn--danger {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    padding: 0.45rem;
+  }
+
+  .stat__value {
+    font-size: 1.5rem;
+  }
+
+  .panel {
+    padding: 0.75rem 0.9rem;
+  }
+
+  /* Intervalo: cronômetro e "Voltar ao jogo" cabem na altura da tela. */
+  .break {
+    padding: 0.5rem 0.9rem 1rem;
+    gap: 0.5rem;
+  }
+
+  .break__timer {
+    gap: 0.3rem;
+    padding: 0.6rem 0.9rem;
+  }
+
+  .break__clock {
+    font-size: clamp(2.6rem, 24vh, 6rem);
+  }
+
+  .break__timer .btn {
+    margin-top: 0.2rem;
+    padding: 0.6rem;
+    font-size: 1.1rem;
+  }
+}
+
 @media (max-width: 420px) {
   .formats,
   .field-row {
@@ -1010,7 +1143,7 @@ h2 {
 
 /* ---------------------------------------------------------------- telas largas (notebook, TV) */
 
-@media (min-width: 900px) {
+@media (min-width: 900px) and (min-height: 541px) {
   .main {
     grid-template-columns: minmax(0, 1fr) 340px;
     grid-template-rows: auto 1fr;

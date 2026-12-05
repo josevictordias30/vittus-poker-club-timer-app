@@ -8,8 +8,8 @@ export default defineConfig({
   preset: {
     ...minimal2023Preset,
     // O ícone já tem o fundo escuro e a ficha dentro da zona segura: sem margem extra.
-    maskable: { ...minimal2023Preset.maskable, padding: 0, resizeOptions: { background: '#111112' } },
-    apple: { ...minimal2023Preset.apple, padding: 0, resizeOptions: { background: '#111112' } },
+    maskable: { ...minimal2023Preset.maskable, padding: 0, resizeOptions: { background: '#1b1b1d' } },
+    apple: { ...minimal2023Preset.apple, padding: 0, resizeOptions: { background: '#1b1b1d' } },
   },
   images: ['public/icon.png'],
 })
