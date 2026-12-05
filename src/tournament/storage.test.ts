@@ -41,3 +41,15 @@ describe('estado salvo', () => {
     expect(loadTournament(store)).toBeNull()
   })
 })
+
+describe('torneio salvo por uma versão anterior do app', () => {
+  it('abre normalmente, com o relógio rodando e sem minutos extras no intervalo', () => {
+    const store = memoryStore()
+    const { paused: _paused, breakExtraMs: _extra, ...older } = createTournament({ formatId: 'nine', buyIn: 10, now: 0 })
+    store.setItem(STORAGE_KEY, JSON.stringify(older))
+    const loaded = loadTournament(store)
+    expect(loaded).not.toBeNull()
+    expect(loaded!.paused).toBe(false)
+    expect(loaded!.breakExtraMs).toBe(0)
+  })
+})

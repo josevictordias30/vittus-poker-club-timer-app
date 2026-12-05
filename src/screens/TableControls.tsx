@@ -26,7 +26,7 @@ export function TableControls({ soundEnabled, onToggleSound, fullscreen, screenO
       </span>
       <IconButton
         label={soundEnabled ? 'Som ligado' : 'Som desligado'}
-        title={soundEnabled ? 'Desligar os alertas sonoros' : 'Ligar os alertas sonoros'}
+        title={soundEnabled ? 'Desligar os alertas (som e vibração)' : 'Ligar os alertas (som e vibração)'}
         pressed={soundEnabled}
         onClick={onToggleSound}
         icon={soundEnabled ? <SoundOnIcon /> : <SoundOffIcon />}

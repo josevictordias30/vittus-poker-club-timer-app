@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { approxDuration, chips, clock, money, plural } from '../format'
 import type { Level } from '../tournament/config'
 import {
@@ -9,10 +9,12 @@ import {
   estimates,
   getFormat,
   handsRemainingInLevel,
+  nextElimination,
   nextLevel,
   upcomingBreak,
   type TournamentState,
 } from '../tournament/engine'
+import { AdjustHandsDialog } from './AdjustHandsDialog'
 import { Brand } from './Brand'
 import { IconButton, UndoIcon } from './TableControls'
 
@@ -23,11 +25,35 @@ interface Props {
   onUndo: () => void
   onEliminate: () => void
   onEndTournament: () => void
+  onSetTotalHands: (totalHands: number) => void
+  onPauseClock: () => void
+  onResumeClock: () => void
   /** Controles de mesa (som, tela cheia), mostrados na barra superior. */
   controls?: ReactNode
 }
 
-export function MainScreen({ state, now, onNextHand, onUndo, onEliminate, onEndTournament, controls }: Props) {
+/** Texto da confirmação de uma eliminação que mexe na premiação (bolha ou premiados). */
+function eliminationConfirmText(state: TournamentState): string | null {
+  const out = nextElimination(state)
+  if (!out.needsConfirmation) return null
+  if (!out.payout) return `Registrar eliminação? O jogador termina em ${out.place}º lugar, fora da premiação.`
+  const end = out.place === 2 ? ' O torneio termina.' : ''
+  return `Registrar eliminação? O jogador termina em ${out.place}º lugar e recebe ${money(out.payout.amount)}.${end}`
+}
+
+export function MainScreen({
+  state,
+  now,
+  onNextHand,
+  onUndo,
+  onEliminate,
+  onEndTournament,
+  onSetTotalHands,
+  onPauseClock,
+  onResumeClock,
+  controls,
+}: Props) {
+  const [adjusting, setAdjusting] = useState(false)
   const format = getFormat(state)
   const level = currentLevel(state)
   const next = nextLevel(state)
@@ -36,6 +62,12 @@ export function MainScreen({ state, now, onNextHand, onUndo, onEliminate, onEndT
   const breakAfterThisLevel = brk?.afterLevel === level.number
   const est = estimates(state, now)
   const payouts = computePayouts(state.buyIn, state.formatId)
+
+  const handleEliminate = () => {
+    const question = eliminationConfirmText(state)
+    if (question && !confirm(question)) return
+    onEliminate()
+  }
 
   return (
     <main className="main">
@@ -51,6 +83,7 @@ export function MainScreen({ state, now, onNextHand, onUndo, onEliminate, onEndT
         <p className="level__label">
           Nível {level.number}
           {level.extra && <span className="tag">extra</span>}
+          {state.paused && <span className="tag">relógio pausado</span>}
         </p>
         <p className="level__blinds">
           <BlindsText level={level} />
@@ -65,6 +98,9 @@ export function MainScreen({ state, now, onNextHand, onUndo, onEliminate, onEndT
             : remaining === 1
               ? 'Última mão do nível'
               : `Faltam ${remaining} mãos`}
+          <button type="button" className="link-btn" onClick={() => setAdjusting(true)}>
+            Ajustar mãos
+          </button>
         </p>
 
         <button type="button" className="btn btn--primary btn--hand" onClick={onNextHand}>
@@ -100,13 +136,23 @@ export function MainScreen({ state, now, onNextHand, onUndo, onEliminate, onEndT
             <span className="stat__value">{Math.round(averageStackInBigBlinds(state))}</span>
             <span className="stat__label">BB stack médio</span>
           </div>
-          <button type="button" className="btn btn--danger" onClick={onEliminate}>
+          <button type="button" className="btn btn--danger" onClick={handleEliminate}>
             Registrar eliminação
           </button>
         </section>
 
         <section className="panel">
-          <h2>Relógio de estimativa</h2>
+          <div className="panel__header">
+            <h2>Relógio de estimativa</h2>
+            <button
+              type="button"
+              className="btn btn--ghost btn--small"
+              onClick={state.paused ? onResumeClock : onPauseClock}
+              aria-pressed={state.paused}
+            >
+              {state.paused ? 'Retomar relógio' : 'Pausar relógio'}
+            </button>
+          </div>
           <dl className="estimates">
             <div>
               <dt>Fim do nível</dt>
@@ -122,7 +168,10 @@ export function MainScreen({ state, now, onNextHand, onUndo, onEliminate, onEndT
             </div>
             <div>
               <dt>Tempo de jogo</dt>
-              <dd className="mono">{clock(est.playElapsedMs)}</dd>
+              <dd className="mono">
+                {clock(est.playElapsedMs)}
+                {state.paused && <span className="muted"> (pausado)</span>}
+              </dd>
             </div>
             <div>
               <dt>Média por mão</dt>
@@ -149,6 +198,10 @@ export function MainScreen({ state, now, onNextHand, onUndo, onEliminate, onEndT
 
         <EndTournamentButton onEndTournament={onEndTournament} />
       </aside>
+
+      {adjusting && (
+        <AdjustHandsDialog state={state} onConfirm={onSetTotalHands} onClose={() => setAdjusting(false)} />
+      )}
     </main>
   )
 }

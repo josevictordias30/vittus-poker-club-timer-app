@@ -13,10 +13,12 @@ interface Props {
   onEndBreak: () => void
   onUndo: () => void
   onEndTournament: () => void
+  /** Dá mais minutos ao intervalo. */
+  onExtendBreak: (minutes: number) => void
   controls?: ReactNode
 }
 
-export function BreakScreen({ state, now, onEndBreak, onUndo, onEndTournament, controls }: Props) {
+export function BreakScreen({ state, now, onEndBreak, onUndo, onEndTournament, onExtendBreak, controls }: Props) {
   const brk = activeBreak(state)
   if (!brk) return null
   const remainingMs = breakRemainingMs(state, now) ?? 0
@@ -45,9 +47,14 @@ export function BreakScreen({ state, now, onEndBreak, onUndo, onEndTournament, c
         <p className="muted">
           Volta no nível {level.number}: <BlindsText level={level} /> · ante {chips(level.ante)}
         </p>
-        <button type="button" className="btn btn--primary btn--xl" onClick={onEndBreak}>
-          Voltar ao jogo
-        </button>
+        <div className="break__actions">
+          <button type="button" className="btn btn--primary btn--xl" onClick={onEndBreak}>
+            Voltar ao jogo
+          </button>
+          <button type="button" className="btn btn--ghost btn--xl break__extend" onClick={() => onExtendBreak(5)}>
+            +5 min
+          </button>
+        </div>
       </section>
 
       <section className="panel">

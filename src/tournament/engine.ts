@@ -36,6 +36,10 @@ export interface TournamentState extends GameSnapshot {
   /** Início do trecho de jogo em andamento, ou null quando o relógio está parado. */
   segmentStart: number | null
   breakStartedAt: number | null
+  /** Minutos a mais dados ao intervalo em andamento (botão "+5 min"), em ms. */
+  breakExtraMs: number
+  /** Relógio pausado pelo crupiê (fora dos intervalos). A contagem de mãos não muda. */
+  paused: boolean
   /** Tempo por mão usado enquanto nenhuma mão foi jogada. */
   fallbackSecondsPerHand: number
   undoStack: GameSnapshot[]
@@ -75,6 +79,8 @@ export function createTournament({
     playMs: 0,
     segmentStart: now,
     breakStartedAt: null,
+    breakExtraMs: 0,
+    paused: false,
     fallbackSecondsPerHand,
     undoStack: [],
   }
@@ -82,12 +88,16 @@ export function createTournament({
 
 // ---------------------------------------------------------------- ações
 
-/** Registra uma mão jogada. Ao completar o nível, sobe de nível e, se for o caso, abre o intervalo. */
+/**
+ * Registra uma mão jogada. Ao completar o nível, sobe de nível e, se for o caso, abre o intervalo.
+ * Com o relógio pausado, jogar uma mão retoma o relógio (o jogo voltou).
+ */
 export function nextHand(state: TournamentState, now: number): TournamentState {
   if (state.phase !== 'playing') return state
   const format = getFormat(state)
+  const base = state.paused ? { ...startClock(state, now), paused: false } : state
   let next: TournamentState = {
-    ...pushUndo(state),
+    ...pushUndo(base),
     handsInLevel: state.handsInLevel + 1,
     totalHands: state.totalHands + 1,
   }
@@ -97,7 +107,13 @@ export function nextHand(state: TournamentState, now: number): TournamentState {
     next = { ...next, levelIndex: state.levelIndex + 1, handsInLevel: 0 }
     const breakIndex = BREAKS.findIndex((b) => b.afterLevel === completedLevel)
     if (breakIndex >= 0) {
-      next = { ...stopClock(next, now), phase: 'break', activeBreak: breakIndex, breakStartedAt: now }
+      next = {
+        ...stopClock(next, now),
+        phase: 'break',
+        activeBreak: breakIndex,
+        breakStartedAt: now,
+        breakExtraMs: 0,
+      }
     }
   }
   return next
@@ -106,7 +122,67 @@ export function nextHand(state: TournamentState, now: number): TournamentState {
 /** Encerra o intervalo e volta ao jogo. */
 export function endBreak(state: TournamentState, now: number): TournamentState {
   if (state.phase !== 'break') return state
-  return { ...startClock(state, now), phase: 'playing', activeBreak: null, breakStartedAt: null }
+  return {
+    ...startClock(state, now),
+    phase: 'playing',
+    activeBreak: null,
+    breakStartedAt: null,
+    breakExtraMs: 0,
+    paused: false,
+  }
+}
+
+/**
+ * Dá mais tempo ao intervalo em andamento. Se o cronômetro já tinha zerado,
+ * os minutos contam a partir de agora.
+ */
+export function extendBreak(state: TournamentState, minutes: number, now: number): TournamentState {
+  const brk = activeBreak(state)
+  if (!brk || state.breakStartedAt === null || !(minutes > 0)) return state
+  const scheduledEnd = state.breakStartedAt + brk.durationMinutes * 60_000 + state.breakExtraMs
+  const overdue = Math.max(0, now - scheduledEnd)
+  return { ...state, breakExtraMs: state.breakExtraMs + overdue + minutes * 60_000 }
+}
+
+/** Pausa o relógio de estimativa (uma pausa fora dos intervalos). A contagem de mãos não muda. */
+export function pauseClock(state: TournamentState, now: number): TournamentState {
+  if (state.phase !== 'playing' || state.paused) return state
+  return { ...stopClock(state, now), paused: true }
+}
+
+export function resumeClock(state: TournamentState, now: number): TournamentState {
+  if (!state.paused) return state
+  return { ...startClock(state, now), paused: false }
+}
+
+/**
+ * Onde o torneio está depois de `totalHands` mãos jogadas: nível e mãos jogadas nele.
+ * No último nível a contagem continua sem subir.
+ */
+export function positionForTotalHands(
+  formatId: FormatId,
+  totalHands: number,
+): { levelIndex: number; handsInLevel: number } {
+  const format = FORMATS[formatId]
+  const start = format.startLevel - 1
+  const last = LEVELS.length - 1
+  const hands = Math.max(0, Math.floor(totalHands))
+  const levelIndex = start + Math.floor(hands / format.handsPerLevel)
+  if (levelIndex >= last) return { levelIndex: last, handsInLevel: hands - format.handsPerLevel * (last - start) }
+  return { levelIndex, handsInLevel: hands % format.handsPerLevel }
+}
+
+/**
+ * Corrige a contagem quando o crupiê esqueceu (ou tocou demais) em "Próxima mão".
+ * Recalcula nível e mãos a partir do total. Intervalos que ficaram para trás no ajuste
+ * contam como já feitos: o ajuste nunca abre um intervalo. Pode ser desfeito.
+ */
+export function setTotalHands(state: TournamentState, totalHands: number, now: number): TournamentState {
+  if (state.phase !== 'playing') return state
+  const total = Math.max(0, Math.floor(totalHands))
+  if (!Number.isFinite(total) || total === state.totalHands) return state
+  const base = state.paused && total > state.totalHands ? { ...startClock(state, now), paused: false } : state
+  return { ...pushUndo(base), ...positionForTotalHands(state.formatId, total), totalHands: total }
 }
 
 /** Registra uma eliminação. Quando sobra um jogador, o torneio termina. */
@@ -123,7 +199,7 @@ export function undo(state: TournamentState, now: number): TournamentState {
   if (!previous) return state
   let next: TournamentState = { ...state, ...previous, undoStack: state.undoStack.slice(0, -1) }
   if (previous.phase === 'playing') {
-    next = { ...startClock(next, now), breakStartedAt: null }
+    next = { ...(state.paused ? next : startClock(next, now)), breakStartedAt: null, breakExtraMs: 0 }
   } else {
     next = stopClock(next, now)
     if (previous.phase === 'break') next = { ...next, breakStartedAt: state.breakStartedAt ?? now }
@@ -246,7 +322,7 @@ export function estimates(state: TournamentState, now: number): TimeEstimates {
 export function breakRemainingMs(state: TournamentState, now: number): number | null {
   const brk = activeBreak(state)
   if (!brk || state.breakStartedAt === null) return null
-  const durationMs = brk.durationMinutes * 60_000
+  const durationMs = brk.durationMinutes * 60_000 + state.breakExtraMs
   // O relógio da tela pode estar até 1 s atrás do clique que abriu o intervalo: nunca passa da duração.
   return Math.min(durationMs, Math.max(0, durationMs - (now - state.breakStartedAt)))
 }
@@ -275,6 +351,26 @@ export function computePayouts(buyIn: number, formatId: FormatId): Payout[] {
 
 export function prizePool(buyIn: number, formatId: FormatId): number {
   return (Math.round(buyIn * 100) * FORMATS[formatId].players) / 100
+}
+
+export interface EliminationOutcome {
+  /** Posição em que o jogador eliminado termina. */
+  place: number
+  /** Prêmio dessa posição, ou null se ficou fora da premiação. */
+  payout: Payout | null
+  /** A eliminação mexe na premiação (bolha ou dentro dos premiados): pedir confirmação. */
+  needsConfirmation: boolean
+}
+
+/** O que acontece se o próximo jogador for eliminado agora. */
+export function nextElimination(state: TournamentState): EliminationOutcome {
+  const place = state.playersRemaining
+  const payouts = computePayouts(state.buyIn, state.formatId)
+  return {
+    place,
+    payout: payouts.find((p) => p.place === place) ?? null,
+    needsConfirmation: place <= payouts.length + 1,
+  }
 }
 
 // ---------------------------------------------------------------- internos

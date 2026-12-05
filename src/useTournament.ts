@@ -1,6 +1,7 @@
 // Liga a lógica do torneio ao React: guarda o estado, salva no aparelho e atualiza o relógio.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { MIN_MS_BETWEEN_HANDS, createTapGuard } from './tapGuard'
 import { alertAfterChange, type AlertKind } from './tournament/alerts'
 import * as engine from './tournament/engine'
 import type { NewTournamentOptions, TournamentState } from './tournament/engine'
@@ -42,6 +43,9 @@ export function useTournament(onAlert: (kind: AlertKind) => void) {
     setState((s) => (s ? action(s, Date.now()) : s))
   }, [])
 
+  // Toque duplo em "Próxima mão" conta uma mão só.
+  const [acceptHandTap] = useState(() => createTapGuard(MIN_MS_BETWEEN_HANDS))
+
   return {
     state,
     start: useCallback(
@@ -49,9 +53,15 @@ export function useTournament(onAlert: (kind: AlertKind) => void) {
         setState(engine.createTournament({ ...options, now: Date.now() })),
       [],
     ),
-    nextHand: useCallback(() => run(engine.nextHand), [run]),
+    nextHand: useCallback(() => {
+      if (acceptHandTap()) run(engine.nextHand)
+    }, [run, acceptHandTap]),
     undo: useCallback(() => run(engine.undo), [run]),
     endBreak: useCallback(() => run(engine.endBreak), [run]),
+    extendBreak: useCallback((minutes: number) => run((s, now) => engine.extendBreak(s, minutes, now)), [run]),
+    pauseClock: useCallback(() => run(engine.pauseClock), [run]),
+    resumeClock: useCallback(() => run(engine.resumeClock), [run]),
+    setTotalHands: useCallback((total: number) => run((s, now) => engine.setTotalHands(s, total, now)), [run]),
     eliminatePlayer: useCallback(() => run(engine.eliminatePlayer), [run]),
     reset: useCallback(() => setState(null), []),
   }

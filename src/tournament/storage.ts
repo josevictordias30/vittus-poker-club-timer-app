@@ -18,7 +18,7 @@ export function loadTournament(store: KeyValueStore = localStorage): TournamentS
   if (raw === null) return null
   try {
     const parsed: unknown = JSON.parse(raw)
-    if (isTournamentState(parsed)) return parsed
+    if (isTournamentState(parsed)) return withDefaults(parsed)
   } catch {
     // JSON inválido: tratado como "sem torneio salvo" logo abaixo.
   }
@@ -34,6 +34,15 @@ function isInt(value: unknown, min: number, max = Number.MAX_SAFE_INTEGER): valu
   return Number.isInteger(value) && (value as number) >= min && (value as number) <= max
 }
 
+/**
+ * Torneios salvos por versões anteriores do app não têm os campos mais novos
+ * (relógio pausado, minutos extras do intervalo): completa com o valor padrão.
+ */
+function withDefaults(state: TournamentState): TournamentState {
+  return { ...state, paused: state.paused ?? false, breakExtraMs: state.breakExtraMs ?? 0 }
+}
+
+/** Valida o formato salvo. `paused` e `breakExtraMs` podem faltar (versões anteriores). */
 function isTournamentState(value: unknown): value is TournamentState {
   if (typeof value !== 'object' || value === null) return false
   const s = value as Record<string, unknown>
@@ -53,6 +62,8 @@ function isTournamentState(value: unknown): value is TournamentState {
     typeof s.playMs === 'number' &&
     (s.segmentStart === null || typeof s.segmentStart === 'number') &&
     (s.breakStartedAt === null || typeof s.breakStartedAt === 'number') &&
+    (s.breakExtraMs === undefined || (typeof s.breakExtraMs === 'number' && s.breakExtraMs >= 0)) &&
+    (s.paused === undefined || typeof s.paused === 'boolean') &&
     typeof s.fallbackSecondsPerHand === 'number' &&
     s.fallbackSecondsPerHand > 0 &&
     Array.isArray(s.undoStack)

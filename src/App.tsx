@@ -66,6 +66,7 @@ export default function App() {
         onEndBreak={t.endBreak}
         onUndo={t.undo}
         onEndTournament={t.reset}
+        onExtendBreak={t.extendBreak}
         controls={controls}
       />
     )
@@ -80,6 +81,9 @@ export default function App() {
         onUndo={t.undo}
         onEliminate={t.eliminatePlayer}
         onEndTournament={t.reset}
+        onSetTotalHands={t.setTotalHands}
+        onPauseClock={t.pauseClock}
+        onResumeClock={t.resumeClock}
         controls={controls}
       />
     )
