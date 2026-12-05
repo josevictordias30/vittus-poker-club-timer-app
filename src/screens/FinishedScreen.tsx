@@ -1,4 +1,5 @@
 import { clock, money } from '../format'
+import { Brand } from './Brand'
 import { computePayouts, currentLevel, getFormat, playElapsedMs, type TournamentState } from '../tournament/engine'
 
 interface Props {
@@ -13,7 +14,7 @@ export function FinishedScreen({ state, now, onUndo, onNewTournament }: Props) {
   return (
     <main className="finished">
       <header className="setup__header">
-        <p className="eyebrow">Vittus Poker Club</p>
+        <Brand size="lg" />
         <h1>Torneio encerrado</h1>
         <p className="muted">
           {format.label} · {state.totalHands} mãos · terminou no nível {currentLevel(state).number} · tempo de jogo{' '}

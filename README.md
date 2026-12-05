@@ -16,7 +16,8 @@ As regras vêm do documento "Torneio do Clube — Especificação para o app de 
 | `npm test` | Roda os testes da lógica do torneio |
 | `npm run build` | Gera a versão final em `dist/` (com o service worker) |
 | `npm run preview` | Serve a versão final localmente (http://localhost:4173) |
-| `npm run icons` | Gera os ícones a partir de `public/icon.svg` |
+| `npm run chips` | Recorta as fichas, a logo e a base do ícone a partir da foto `design/fichas-vittus.webp` |
+| `npm run icons` | Gera os ícones do app a partir de `public/icon.png` (rodar depois de `npm run chips`) |
 
 ## Estrutura
 

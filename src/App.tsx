@@ -59,7 +59,16 @@ export default function App() {
   if (!state) {
     screen = <SetupScreen onStart={t.start} />
   } else if (state.phase === 'break') {
-    screen = <BreakScreen state={state} now={now} onEndBreak={t.endBreak} onUndo={t.undo} controls={controls} />
+    screen = (
+      <BreakScreen
+        state={state}
+        now={now}
+        onEndBreak={t.endBreak}
+        onUndo={t.undo}
+        onEndTournament={t.reset}
+        controls={controls}
+      />
+    )
   } else if (state.phase === 'finished') {
     screen = <FinishedScreen state={state} now={now} onUndo={t.undo} onNewTournament={t.reset} />
   } else {
