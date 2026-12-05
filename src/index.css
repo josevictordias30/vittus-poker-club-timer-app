@@ -1,16 +1,27 @@
-/* Vittus Poker Club — mesa escura, números grandes, legível de longe (celular, notebook ou TV). */
+/*
+ * Vittus Poker Club — temas tirados das fichas do clube, números grandes, legível de longe.
+ * Escuro (padrão): ficha preta de 100. Claro: ficha cinza-taupe de 50. Segue o tema do aparelho.
+ * O cartão do nível e o do intervalo são "a ficha": corpo na cor da ficha, texto creme.
+ */
 
 :root {
-  --bg: #0b100e;
-  --felt: #10251c;
-  --felt-edge: #1a3a2c;
-  --panel: #121a17;
-  --line: #24332c;
-  --text: #eef2ee;
-  --muted: #93a39a;
-  --brass: #d9a94e;
-  --brass-strong: #f0c46a;
-  --danger: #d0564a;
+  /* Ficha de 100: preto com creme. */
+  --bg: #0e0e0f;
+  --glow: #1c1c1f;
+  --surface: #19191b;
+  --surface-2: #222225;
+  --line: #2f2e2c;
+  --text: #f2eadb;
+  --muted: #a59c8f;
+  --accent: #e9dcbc;
+  --accent-strong: #f7efdc;
+  --on-accent: #18171a;
+  --danger: #d0544b;
+  --end: #9a2229;
+  --hero-1: #2c2c2f;
+  --hero-2: #141415;
+  --hero-line: #383733;
+  --cream: #f3e9d2;
   --radius: 14px;
 
   color-scheme: dark;
@@ -21,6 +32,38 @@
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    /* Ficha de 50: taupe com creme. */
+    --bg: #ece6dd;
+    --glow: #f6f1ea;
+    --surface: #f8f4ee;
+    --surface-2: #e7dfd4;
+    --line: #d5cbbe;
+    --text: #29241f;
+    --muted: #6b6258;
+    --accent: #7a7066;
+    --accent-strong: #645b52;
+    --on-accent: #f8f0de;
+    --danger: #a3302c;
+    --hero-1: #8b8176;
+    --hero-2: #6b6259;
+    --hero-line: #7d7469;
+    color-scheme: light;
+  }
+}
+
+/* Dentro da "ficha" (cartão do nível e do intervalo), texto e destaques em creme. */
+.level,
+.break__timer {
+  --text: var(--cream);
+  --muted: color-mix(in srgb, var(--cream) 72%, transparent);
+  --accent: #efe3c4;
+  --accent-strong: #fffaf0;
+  --on-accent: #1d1a17;
+  color: var(--text);
 }
 
 *,
@@ -35,7 +78,7 @@ body {
   /* App instalado no iPhone: o conteúdo começa abaixo da barra de status e do entalhe. */
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   background:
-    radial-gradient(ellipse 90% 60% at 50% 0%, var(--felt) 0%, transparent 70%),
+    radial-gradient(ellipse 90% 50% at 50% 0%, var(--glow) 0%, transparent 70%),
     var(--bg);
 }
 
@@ -60,14 +103,6 @@ h2 {
   margin-bottom: 0.75rem;
 }
 
-.eyebrow {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--brass);
-}
-
 .muted {
   color: var(--muted);
 }
@@ -82,6 +117,15 @@ h2 {
   color: var(--danger);
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 .mono,
 .blinds,
 .stat__value,
@@ -94,12 +138,60 @@ h2 {
   display: inline-block;
   margin-left: 0.5rem;
   padding: 0.1rem 0.5rem;
-  border: 1px solid var(--brass);
+  border: 1px solid var(--accent);
   border-radius: 999px;
   font-size: 0.7rem;
   letter-spacing: 0.08em;
-  color: var(--brass);
+  color: var(--accent);
   vertical-align: middle;
+}
+
+/* ---------------------------------------------------------------- marca */
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.brand__logo {
+  width: 2.6rem;
+  height: 2.6rem;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.35));
+}
+
+.brand__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.brand__name {
+  white-space: nowrap;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.brand__sub {
+  color: var(--muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand--lg .brand__logo {
+  width: 4rem;
+  height: 4rem;
+}
+
+.brand--lg .brand__name {
+  font-size: 0.85rem;
 }
 
 /* ---------------------------------------------------------------- botões */
@@ -112,7 +204,7 @@ h2 {
   padding: 0.7rem 1.1rem;
   cursor: pointer;
   color: var(--text);
-  background: var(--panel);
+  background: var(--surface);
   transition:
     transform 80ms ease,
     background-color 120ms ease,
@@ -131,17 +223,17 @@ h2 {
 }
 
 .btn:focus-visible {
-  outline: 3px solid var(--brass-strong);
+  outline: 3px solid var(--accent-strong);
   outline-offset: 2px;
 }
 
 .btn--primary {
-  background: linear-gradient(180deg, var(--brass-strong), var(--brass));
-  color: #1b1405;
+  background: linear-gradient(180deg, var(--accent-strong), var(--accent));
+  color: var(--on-accent);
 }
 
 .btn--primary:hover:not(:disabled) {
-  background: var(--brass-strong);
+  background: var(--accent-strong);
 }
 
 .btn--ghost {
@@ -155,15 +247,38 @@ h2 {
   border-color: var(--muted);
 }
 
+.btn--icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.btn--icon.is-on {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
 .btn--danger {
-  width: 100%;
   background: transparent;
   border-color: color-mix(in srgb, var(--danger) 60%, transparent);
-  color: #f1a49b;
+  color: var(--danger);
 }
 
 .btn--danger:hover {
-  background: color-mix(in srgb, var(--danger) 15%, transparent);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+
+/* Encerrar torneio: vermelho da ficha de 5, no fim da página. */
+.btn--end {
+  width: 100%;
+  padding: 0.95rem;
+  background: var(--end);
+  color: #fbf2e1;
+  font-size: 1.05rem;
+}
+
+.btn--end:hover {
+  background: color-mix(in srgb, var(--end) 85%, #fff);
 }
 
 .btn--xl {
@@ -174,16 +289,16 @@ h2 {
 
 .btn--hand {
   width: 100%;
-  padding: 1.4rem;
+  padding: 1.3rem;
   font-size: clamp(1.4rem, 4vw, 1.9rem);
   letter-spacing: 0.01em;
-  box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--brass) 70%, transparent);
+  box-shadow: 0 10px 30px -14px rgb(0 0 0 / 0.6);
 }
 
 /* ---------------------------------------------------------------- painéis */
 
 .panel {
-  background: var(--panel);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 1.1rem 1.2rem;
@@ -195,64 +310,34 @@ h2 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.topbar__title {
-  display: flex;
-  flex-direction: column;
-}
-
-.topbar__format {
-  color: var(--muted);
-  font-size: 0.9rem;
+  gap: 0.75rem;
 }
 
 .topbar__actions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
+  flex-shrink: 0;
 }
 
 .topbar__actions .btn {
-  padding: 0.55rem 0.9rem;
+  padding: 0.55rem 0.8rem;
   font-size: 0.9rem;
 }
 
-.btn--toggle.is-on {
-  color: var(--brass-strong);
-  border-color: color-mix(in srgb, var(--brass) 55%, transparent);
-}
-
-.screen-status {
-  order: 99;
-  flex-basis: 100%;
-  font-size: 0.75rem;
-  color: var(--muted);
-  text-align: right;
-}
-
-.screen-status::before {
-  content: '';
-  display: inline-block;
-  width: 0.5rem;
-  height: 0.5rem;
-  margin-right: 0.4rem;
+/* Bolinha: verde quando a tela está sendo mantida ligada. */
+.screen-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  margin: 0 0.2rem;
   border-radius: 50%;
   background: var(--muted);
-  vertical-align: 0.05em;
+  opacity: 0.6;
 }
 
-.screen-status.is-on::before {
-  background: #5fc98a;
-}
-
-@media (max-width: 600px) {
-  .screen-status {
-    text-align: left;
-  }
+.screen-dot.is-on {
+  background: #4fbf7d;
+  opacity: 1;
 }
 
 /* ---------------------------------------------------------------- configuração e fim */
@@ -261,7 +346,7 @@ h2 {
 .finished {
   max-width: 560px;
   margin: 0 auto;
-  padding: 2.5rem 1.25rem 3rem;
+  padding: 2rem 1.25rem 3rem;
   display: flex;
   flex-direction: column;
   gap: 1.75rem;
@@ -270,7 +355,7 @@ h2 {
 .setup__header {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.6rem;
 }
 
 .setup__form {
@@ -306,7 +391,7 @@ h2 {
   padding: 1rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--panel);
+  background: var(--surface);
   cursor: pointer;
   transition: border-color 120ms ease;
 }
@@ -318,13 +403,13 @@ h2 {
 }
 
 .format-card:has(input:focus-visible) {
-  outline: 3px solid var(--brass-strong);
+  outline: 3px solid var(--accent-strong);
   outline-offset: 2px;
 }
 
 .format-card.is-selected {
-  border-color: var(--brass);
-  background: color-mix(in srgb, var(--brass) 8%, var(--panel));
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
 }
 
 .format-card__title {
@@ -355,7 +440,7 @@ h2 {
   font: inherit;
   font-size: 1.15rem;
   color: var(--text);
-  background: var(--panel);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 0.65rem 0.8rem;
@@ -363,7 +448,7 @@ h2 {
 }
 
 .field input:focus {
-  outline: 2px solid var(--brass);
+  outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 
@@ -396,12 +481,12 @@ h2 {
   align-items: baseline;
   padding: 0.55rem 0.8rem;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--felt-edge) 45%, transparent);
+  background: var(--surface-2);
 }
 
 .payouts__place {
   font-weight: 700;
-  color: var(--brass);
+  color: var(--accent);
 }
 
 .payouts__amount {
@@ -433,6 +518,8 @@ h2 {
   margin: 0 auto;
   padding: 1rem 1rem 2rem;
   display: grid;
+  /* minmax(0, …): textos longos (como o subtítulo da barra) não alargam a página além da tela. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 
@@ -444,8 +531,8 @@ h2 {
   gap: 0.6rem;
   padding: 1.75rem 1.25rem;
   border-radius: calc(var(--radius) * 1.5);
-  background: radial-gradient(ellipse at 50% 30%, var(--felt-edge), var(--felt) 75%);
-  border: 1px solid var(--felt-edge);
+  background: radial-gradient(ellipse at 50% 30%, var(--hero-1), var(--hero-2) 75%);
+  border: 1px solid var(--hero-line);
 }
 
 .level__label {
@@ -453,7 +540,7 @@ h2 {
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--brass);
+  color: var(--accent);
 }
 
 .level__blinds {
@@ -490,17 +577,17 @@ h2 {
 }
 
 .level__next strong {
-  color: var(--brass-strong);
+  color: var(--accent-strong);
 }
 
 .level .btn--hand {
   max-width: 520px;
-  margin: 0.5rem 0;
+  margin: 0.4rem 0;
 }
 
 .hands {
   list-style: none;
-  margin: 0.75rem 0 0;
+  margin: 0.5rem 0 0;
   padding: 0;
   display: flex;
   gap: 0.4rem;
@@ -512,17 +599,17 @@ h2 {
   width: 0.9rem;
   height: 0.9rem;
   border-radius: 50%;
-  border: 2px solid color-mix(in srgb, var(--text) 35%, transparent);
+  border: 2px solid color-mix(in srgb, var(--text) 40%, transparent);
 }
 
 .hands li.is-done {
-  background: var(--brass);
-  border-color: var(--brass);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .hands li.is-current {
-  border-color: var(--brass-strong);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brass) 30%, transparent);
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 .side {
@@ -531,11 +618,19 @@ h2 {
   align-content: start;
 }
 
-.stat-row {
+/* Jogadores em uma linha: restam · stack médio · eliminar. */
+.players {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  margin-bottom: 0.9rem;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1.1rem;
+  padding: 0.85rem 1rem;
+}
+
+.players .btn--danger {
+  justify-self: end;
+  padding: 0.65rem 0.9rem;
+  line-height: 1.2;
 }
 
 .stat {
@@ -544,9 +639,9 @@ h2 {
 }
 
 .stat__value {
-  font-size: 2.2rem;
+  font-size: 2rem;
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1.05;
 }
 
 .stat__value small {
@@ -557,7 +652,7 @@ h2 {
 
 .stat__label {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: 0.8rem;
 }
 
 .estimates {
@@ -600,8 +695,8 @@ h2 {
   gap: 0.75rem;
   padding: 2rem 1.25rem;
   border-radius: calc(var(--radius) * 1.5);
-  background: radial-gradient(ellipse at 50% 30%, var(--felt-edge), var(--felt) 75%);
-  border: 1px solid var(--felt-edge);
+  background: radial-gradient(ellipse at 50% 30%, var(--hero-1), var(--hero-2) 75%);
+  border: 1px solid var(--hero-line);
 }
 
 .break__timer .btn {
@@ -617,7 +712,7 @@ h2 {
 }
 
 .break__clock.is-over {
-  color: var(--brass-strong);
+  color: var(--accent-strong);
   animation: pulse 1.2s ease-in-out infinite;
 }
 
@@ -643,105 +738,81 @@ h2 {
   gap: 0.75rem;
   padding: 0.6rem 0.8rem;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--felt-edge) 45%, transparent);
+  background: var(--surface-2);
   font-size: 1.15rem;
   font-weight: 600;
 }
 
+.exchanges__from,
 .exchanges__to {
-  text-align: right;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.exchanges__to {
+  justify-content: flex-end;
 }
 
 .exchanges__arrow {
-  color: var(--brass);
+  color: var(--accent);
 }
 
-/* Fichas da maleta do clube: corpo na cor do valor, três faixas creme na borda, anel fino e valor em creme. */
+/* ---------------------------------------------------------------- fichas (fotos reais da maleta) */
+
 .chip {
-  --chip: #3a3a3a;
-  --cream: #efe3c4;
-  display: inline-grid;
-  place-items: center;
-  width: 2.8rem;
-  height: 2.8rem;
-  margin-left: 0.25rem;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle, var(--chip) 0 56%, transparent 57%),
-    radial-gradient(circle, transparent 0 60%, var(--cream) 61% 64%, transparent 65%),
-    conic-gradient(
-      from -14deg,
-      var(--cream) 0 28deg,
-      var(--chip) 28deg 120deg,
-      var(--cream) 120deg 148deg,
-      var(--chip) 148deg 240deg,
-      var(--cream) 240deg 268deg,
-      var(--chip) 268deg
-    );
-  box-shadow:
-    inset 0 0 0 1px rgb(0 0 0 / 0.35),
-    0 2px 6px rgb(0 0 0 / 0.45);
-  color: var(--cream);
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 0.8rem;
-  font-weight: 700;
-  font-variant-numeric: lining-nums tabular-nums;
-  text-shadow: 0 1px 1px rgb(0 0 0 / 0.5);
-  vertical-align: middle;
+  width: 3rem;
+  height: 3rem;
   flex-shrink: 0;
+  border-radius: 50%;
+  vertical-align: middle;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.4));
 }
 
 .chip--lg {
-  width: 3.6rem;
-  height: 3.6rem;
-  font-size: 1rem;
+  width: 4.25rem;
+  height: 4.25rem;
 }
 
-.chip--5 {
-  --chip: #7d1c22;
+.chip-with-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
-.chip--10 {
-  --chip: #1b4566;
-}
-
-.chip--25 {
-  --chip: #1d4a2e;
-}
-
-.chip--50 {
-  --chip: #847a70;
-}
-
-.chip--100 {
-  --chip: #1d1d1f;
-}
-
-.chip--500 {
-  --chip: #44275a;
+.chip-with-value__value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .chip-count {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  gap: 0.5rem;
 }
 
-.chip-count .chip {
-  margin-left: 0;
+.chip-count__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
 }
 
 .chip-count__times {
-  color: var(--text);
+  font-weight: 700;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.chip-count__value {
+  font-size: 0.8rem;
+  color: var(--muted);
 }
 
 .removed-chips {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
 }
 
 .starting-chips {
@@ -760,7 +831,7 @@ h2 {
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 0.6rem 0.75rem;
+  gap: 0.75rem;
 }
 
 .steps {
@@ -804,15 +875,137 @@ h2 {
   gap: 1rem;
   flex-wrap: wrap;
   padding: 0.9rem 1rem;
-  background: var(--panel);
-  border: 1px solid var(--brass);
+  background: var(--surface);
+  border: 1px solid var(--accent);
   border-radius: var(--radius);
-  box-shadow: 0 12px 40px -10px #000;
+  box-shadow: 0 12px 40px -10px rgb(0 0 0 / 0.6);
 }
 
 .banner__actions {
   display: flex;
   gap: 0.5rem;
+}
+
+/* ---------------------------------------------------------------- celular: nível e jogadores sem rolar */
+
+@media (max-width: 600px) {
+  .main,
+  .break {
+    padding: 0.6rem 0.75rem 1.5rem;
+    gap: 0.6rem;
+  }
+
+  .side {
+    gap: 0.6rem;
+  }
+
+  .brand__logo {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .brand__name {
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+  }
+
+  .brand__sub {
+    font-size: 0.8rem;
+  }
+
+  /* Só os ícones na barra superior. */
+  .btn--icon .btn__label {
+    display: none;
+  }
+
+  .topbar__actions .btn {
+    padding: 0.5rem 0.6rem;
+  }
+
+  .level {
+    gap: 0.3rem;
+    padding: 0.9rem 0.9rem 1rem;
+  }
+
+  .level__label {
+    font-size: 0.8rem;
+  }
+
+  .level__blinds {
+    font-size: clamp(3.2rem, 17vw, 5rem);
+  }
+
+  .level__ante {
+    font-size: 0.95rem;
+  }
+
+  .hands {
+    margin-top: 0.3rem;
+    gap: 0.35rem;
+  }
+
+  .hands li {
+    width: 0.8rem;
+    height: 0.8rem;
+  }
+
+  .level__remaining {
+    font-size: 1rem;
+  }
+
+  .btn--hand {
+    padding: 1rem;
+    font-size: 1.45rem;
+  }
+
+  .level .btn--hand {
+    margin: 0.25rem 0;
+  }
+
+  .level__next {
+    font-size: 0.9rem;
+  }
+
+  .players {
+    gap: 0.9rem;
+    padding: 0.7rem 0.85rem;
+  }
+
+  .stat__value {
+    font-size: 1.7rem;
+  }
+
+  .players .btn--danger {
+    padding: 0.55rem 0.7rem;
+    font-size: 0.9rem;
+  }
+
+  .panel {
+    padding: 0.9rem 1rem;
+  }
+
+  .exchanges li {
+    gap: 0.4rem;
+    padding: 0.5rem 0.6rem;
+    font-size: 1rem;
+  }
+
+  .chip {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+
+  .chip--lg {
+    width: 3.6rem;
+    height: 3.6rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .formats,
+  .field-row {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ---------------------------------------------------------------- telas largas (notebook, TV) */
@@ -833,21 +1026,30 @@ h2 {
     justify-content: center;
   }
 
+  /* Na coluna lateral, o botão de eliminar vai para a linha de baixo. */
+  .players {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .players .btn--danger {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+  }
+
   .break {
     grid-template-columns: minmax(0, 1fr) 380px;
     padding: 1.5rem 2rem 2rem;
   }
 
   .break .topbar,
-  .break .break__timer {
+  .break .break__timer,
+  .break .break__end {
     grid-column: 1 / -1;
   }
-}
 
-@media (max-width: 420px) {
-  .formats,
-  .field-row {
-    grid-template-columns: 1fr;
+  .break__end {
+    justify-self: center;
+    width: min(420px, 100%);
   }
 }
 

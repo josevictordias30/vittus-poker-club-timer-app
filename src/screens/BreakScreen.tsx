@@ -2,18 +2,21 @@ import type { ReactNode } from 'react'
 import { chips, countdown } from '../format'
 import { BREAKS, CHIP_RACE_STEPS } from '../tournament/config'
 import { activeBreak, breakRemainingMs, canUndo, currentLevel, type TournamentState } from '../tournament/engine'
+import { Brand } from './Brand'
 import { Chip } from './Chip'
-import { BlindsText } from './MainScreen'
+import { BlindsText, EndTournamentButton } from './MainScreen'
+import { IconButton, UndoIcon } from './TableControls'
 
 interface Props {
   state: TournamentState
   now: number
   onEndBreak: () => void
   onUndo: () => void
+  onEndTournament: () => void
   controls?: ReactNode
 }
 
-export function BreakScreen({ state, now, onEndBreak, onUndo, controls }: Props) {
+export function BreakScreen({ state, now, onEndBreak, onUndo, onEndTournament, controls }: Props) {
   const brk = activeBreak(state)
   if (!brk) return null
   const remainingMs = breakRemainingMs(state, now) ?? 0
@@ -24,15 +27,15 @@ export function BreakScreen({ state, now, onEndBreak, onUndo, controls }: Props)
   return (
     <main className="break">
       <header className="topbar">
-        <div className="topbar__title">
-          <span className="eyebrow">Vittus Poker Club</span>
-          <span className="topbar__format">{order}º intervalo</span>
-        </div>
+        <Brand subtitle={`${order}º intervalo`} />
         <div className="topbar__actions">
           {controls}
-          <button type="button" className="btn btn--ghost" onClick={onUndo} disabled={!canUndo(state)}>
-            Desfazer última mão
-          </button>
+          <IconButton
+            label="Desfazer última mão"
+            icon={<UndoIcon />}
+            onClick={onUndo}
+            disabled={!canUndo(state)}
+          />
         </div>
       </header>
 
@@ -52,20 +55,20 @@ export function BreakScreen({ state, now, onEndBreak, onUndo, controls }: Props)
         <div className="removed-chips">
           <span>Saem do jogo:</span>
           {brk.removedChips.map((c) => (
-            <Chip key={c} value={c} size="lg" />
+            <Chip key={c} value={c} size="lg" showValue />
           ))}
         </div>
         <ul className="exchanges">
           {brk.exchanges.map((ex) => (
             <li key={`${ex.count}x${ex.value}-${ex.becomes}`}>
               <span className="exchanges__from">
-                {ex.count} × <Chip value={ex.value} />
+                {ex.count} × <Chip value={ex.value} showValue />
               </span>
               <span className="exchanges__arrow" aria-hidden="true">
                 →
               </span>
               <span className="exchanges__to">
-                1 × <Chip value={ex.becomes} />
+                1 × <Chip value={ex.becomes} showValue />
               </span>
             </li>
           ))}
@@ -83,6 +86,10 @@ export function BreakScreen({ state, now, onEndBreak, onUndo, controls }: Props)
           <p className="hint">As fichas de 500 da reserva servem para juntar as de 100 quando os stacks crescerem.</p>
         )}
       </section>
+
+      <div className="break__end">
+        <EndTournamentButton onEndTournament={onEndTournament} />
+      </div>
     </main>
   )
 }

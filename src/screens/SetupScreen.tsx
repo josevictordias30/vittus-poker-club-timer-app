@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { chips, money } from '../format'
 import { DEFAULT_BUY_IN, DEFAULT_SECONDS_PER_HAND, FORMATS, LEVELS, type FormatId } from '../tournament/config'
 import { computePayouts, prizePool } from '../tournament/engine'
+import { Brand } from './Brand'
 import { ChipCount } from './Chip'
 import { InstallCard } from './InstallAndUpdate'
 
@@ -22,7 +23,7 @@ export function SetupScreen({ onStart }: Props) {
   return (
     <main className="setup">
       <header className="setup__header">
-        <p className="eyebrow">Vittus Poker Club</p>
+        <Brand size="lg" />
         <h1>Novo torneio</h1>
         <p className="muted">No Limit Hold'em · mesa única · freezeout · Big Blind Ante</p>
       </header>

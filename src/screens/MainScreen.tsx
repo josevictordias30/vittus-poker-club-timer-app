@@ -13,6 +13,8 @@ import {
   upcomingBreak,
   type TournamentState,
 } from '../tournament/engine'
+import { Brand } from './Brand'
+import { IconButton, UndoIcon } from './TableControls'
 
 interface Props {
   state: TournamentState
@@ -38,26 +40,10 @@ export function MainScreen({ state, now, onNextHand, onUndo, onEliminate, onEndT
   return (
     <main className="main">
       <header className="topbar">
-        <div className="topbar__title">
-          <span className="eyebrow">Vittus Poker Club</span>
-          <span className="topbar__format">
-            {format.label} · buy-in {money(state.buyIn)}
-          </span>
-        </div>
+        <Brand subtitle={`${format.label} · ${money(state.buyIn)}`} />
         <div className="topbar__actions">
           {controls}
-          <button type="button" className="btn btn--ghost" onClick={onUndo} disabled={!canUndo(state)}>
-            Desfazer
-          </button>
-          <button
-            type="button"
-            className="btn btn--ghost"
-            onClick={() => {
-              if (confirm('Encerrar o torneio? O andamento salvo será apagado.')) onEndTournament()
-            }}
-          >
-            Encerrar
-          </button>
+          <IconButton label="Desfazer" icon={<UndoIcon />} onClick={onUndo} disabled={!canUndo(state)} />
         </div>
       </header>
 
@@ -88,7 +74,7 @@ export function MainScreen({ state, now, onNextHand, onUndo, onEliminate, onEndT
         <p className="level__next">
           {breakAfterThisLevel ? (
             <>
-              Depois deste nível: <strong>intervalo de {brk.durationMinutes} min</strong>, depois{' '}
+              Depois: <strong>intervalo de {brk.durationMinutes} min</strong>, e então{' '}
               {next && <BlindsText level={next} />}
             </>
           ) : next ? (
@@ -102,20 +88,17 @@ export function MainScreen({ state, now, onNextHand, onUndo, onEliminate, onEndT
       </section>
 
       <aside className="side">
-        <section className="panel">
-          <h2>Jogadores</h2>
-          <div className="stat-row">
-            <div className="stat">
-              <span className="stat__value">
-                {state.playersRemaining}
-                <small>/{format.players}</small>
-              </span>
-              <span className="stat__label">restam</span>
-            </div>
-            <div className="stat">
-              <span className="stat__value">{Math.round(averageStackInBigBlinds(state))}</span>
-              <span className="stat__label">BB de stack médio</span>
-            </div>
+        <section className="panel players" aria-label="Jogadores">
+          <div className="stat">
+            <span className="stat__value">
+              {state.playersRemaining}
+              <small>/{format.players}</small>
+            </span>
+            <span className="stat__label">jogadores</span>
+          </div>
+          <div className="stat">
+            <span className="stat__value">{Math.round(averageStackInBigBlinds(state))}</span>
+            <span className="stat__label">BB stack médio</span>
           </div>
           <button type="button" className="btn btn--danger" onClick={onEliminate}>
             Registrar eliminação
@@ -163,8 +146,25 @@ export function MainScreen({ state, now, onNextHand, onUndo, onEliminate, onEndT
             ))}
           </ol>
         </section>
+
+        <EndTournamentButton onEndTournament={onEndTournament} />
       </aside>
     </main>
+  )
+}
+
+/** Botão vermelho no fim da página; pede confirmação antes de apagar o torneio. */
+export function EndTournamentButton({ onEndTournament }: { onEndTournament: () => void }) {
+  return (
+    <button
+      type="button"
+      className="btn btn--end"
+      onClick={() => {
+        if (confirm('Encerrar o torneio? O andamento salvo será apagado.')) onEndTournament()
+      }}
+    >
+      Encerrar torneio
+    </button>
   )
 }
 
