@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BREAKS, FORMATS, LEVELS, type FormatId } from './config'
+import { BREAKS, CASE_CHIPS, FORMATS, LEVELS, type FormatId } from './config'
 import {
   averageMsPerHand,
   averageStackInBigBlinds,
@@ -62,6 +62,20 @@ describe('estrutura do documento', () => {
       if (level.number > 10) expect(level.smallBlind % 50).toBe(0)
       else if (level.number > 6) expect(level.smallBlind % 5 === 0 && level.smallBlind >= 10).toBe(true)
     }
+  })
+
+  it('as fichas de cada jogador somam o stack e cabem na maleta', () => {
+    for (const format of Object.values(FORMATS)) {
+      const total = format.startingChips.reduce((sum, c) => sum + c.value * c.count, 0)
+      expect(total).toBe(format.startingStack)
+      for (const { value, count } of format.startingChips) {
+        const inCase = CASE_CHIPS.find((c) => c.value === value)!.count
+        expect(count * format.players).toBeLessThanOrEqual(inCase)
+      }
+    }
+    // Totais "na mesa" do documento.
+    expect(FORMATS.nine.startingChips.map((c) => c.count * 9)).toEqual([36, 72, 36, 54, 45, 18])
+    expect(FORMATS.six.startingChips.map((c) => c.count * 6)).toEqual([24, 48, 24, 48, 54, 18])
   })
 
   it('cada troca de fichas mantém o valor', () => {
