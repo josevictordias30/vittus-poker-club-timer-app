@@ -386,22 +386,20 @@ h2 {
   padding: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
+  gap: 0.2rem 0.5rem;
   width: 100%;
   max-width: 440px;
 }
 
+/* Só texto, sem contorno nem fundo (não são botões). */
 .tournament-info li {
   display: grid;
   place-items: center;
-  padding: 0.5rem 0.6rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 0.85rem;
-  font-weight: 600;
-  line-height: 1.2;
+  padding: 0.1rem 0.4rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.3;
 }
 
 .setup__form {
@@ -608,6 +606,11 @@ h2 {
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+/* Respiro entre os números dos blinds e a legenda "Big Blind Ante". */
+.level__value + .level__value {
+  margin-top: 0.9rem;
 }
 
 .level__caption {
@@ -1165,6 +1168,10 @@ h2 {
     gap: 0.25rem;
   }
 
+  .level__value + .level__value {
+    margin-top: 0.6rem;
+  }
+
   .level__caption {
     font-size: 0.66rem;
   }
@@ -1275,6 +1282,10 @@ h2 {
   .level__values {
     --num-max: min(13vh, 5rem);
     gap: 0.1rem;
+  }
+
+  .level__value + .level__value {
+    margin-top: 0.35rem;
   }
 
   .level__caption {
