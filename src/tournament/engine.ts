@@ -227,6 +227,14 @@ export function currentLevel(state: TournamentState): Level {
   return LEVELS[state.levelIndex]
 }
 
+/**
+ * Número do nível como aparece na tela: conta a partir do nível em que o formato começa.
+ * No formato de 6, o 15/30 (nível 2 da tabela) é o nível 1 do torneio.
+ */
+export function shownLevelNumber(formatId: FormatId, level: Level): number {
+  return level.number - FORMATS[formatId].startLevel + 1
+}
+
 /** Próximo nível, ou null se o atual é o último da tabela. */
 export function nextLevel(state: TournamentState): Level | null {
   return LEVELS[state.levelIndex + 1] ?? null

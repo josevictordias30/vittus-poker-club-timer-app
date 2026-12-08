@@ -5,6 +5,7 @@ import {
   getFormat,
   hasPrizes,
   playElapsedMs,
+  shownLevelNumber,
   type TournamentState,
 } from '../tournament/engine'
 import { Brand } from './Brand'
@@ -26,7 +27,7 @@ export function FinishedScreen({ state, now, onUndo, onNewTournament }: Props) {
         <ul className="tournament-info" aria-label="Resumo do torneio">
           <li>{format.label}</li>
           <li>{plural(state.totalHands, 'mão', 'mãos')}</li>
-          <li>Terminou no nível {currentLevel(state).number}</li>
+          <li>Terminou no nível {shownLevelNumber(state.formatId, currentLevel(state))}</li>
           <li>Tempo de jogo {clock(playElapsedMs(state, now))}</li>
         </ul>
       </header>

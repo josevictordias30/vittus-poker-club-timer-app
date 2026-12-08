@@ -1,6 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { approxDuration, chips, clock, money, plural } from '../format'
-import type { Level } from '../tournament/config'
+import { EXPECTED_FINAL_LEVEL, LEVELS, type Level } from '../tournament/config'
 import {
   averageStackInBigBlinds,
   canUndo,
@@ -12,6 +12,7 @@ import {
   hasPrizes,
   nextElimination,
   nextLevel,
+  shownLevelNumber,
   upcomingBreak,
   type TournamentState,
 } from '../tournament/engine'
@@ -82,7 +83,7 @@ export function MainScreen({
 
       <section className="level" aria-live="polite">
         <p className="level__label">
-          Nível {level.number}
+          Nível {shownLevelNumber(state.formatId, level)}
           {level.extra && <span className="tag">extra</span>}
           {state.paused && <span className="tag">relógio pausado</span>}
         </p>
@@ -161,7 +162,7 @@ export function MainScreen({
               <dd>{est.nextBreakMs === null ? 'sem mais intervalos' : `~ ${approxDuration(est.nextBreakMs)}`}</dd>
             </div>
             <div>
-              <dt>Fim previsto (nível 16)</dt>
+              <dt>Fim previsto (nível {shownLevelNumber(state.formatId, LEVELS[EXPECTED_FINAL_LEVEL - 1])})</dt>
               <dd>{est.expectedEndMs === null ? '—' : `~ ${approxDuration(est.expectedEndMs)}`}</dd>
             </div>
             <div>
