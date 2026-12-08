@@ -1,7 +1,14 @@
 import type { ReactNode } from 'react'
 import { chips, countdown } from '../format'
 import { BREAKS, CHIP_RACE_STEPS } from '../tournament/config'
-import { activeBreak, breakRemainingMs, canUndo, currentLevel, type TournamentState } from '../tournament/engine'
+import {
+  activeBreak,
+  breakRemainingMs,
+  canUndo,
+  currentLevel,
+  shownLevelNumber,
+  type TournamentState,
+} from '../tournament/engine'
 import { Brand } from './Brand'
 import { Chip } from './Chip'
 import { BlindsText, EndTournamentButton } from './MainScreen'
@@ -45,7 +52,7 @@ export function BreakScreen({ state, now, onEndBreak, onUndo, onEndTournament, o
         <p className="level__label">{over ? 'Intervalo encerrado' : 'Intervalo'}</p>
         <p className={`break__clock${over ? ' is-over' : ''}`}>{countdown(remainingMs)}</p>
         <p className="muted">
-          Volta no nível {level.number}: <BlindsText level={level} /> · ante {chips(level.ante)}
+          Volta no nível {shownLevelNumber(state.formatId, level)}: <BlindsText level={level} /> · ante {chips(level.ante)}
         </p>
         <div className="break__actions">
           <button type="button" className="btn btn--primary btn--xl" onClick={onEndBreak}>

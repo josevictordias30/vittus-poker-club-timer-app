@@ -4,7 +4,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { chips } from '../format'
 import { BREAKS, LEVELS } from '../tournament/config'
-import { currentLevel, getFormat, positionForTotalHands, type TournamentState } from '../tournament/engine'
+import {
+  currentLevel,
+  getFormat,
+  positionForTotalHands,
+  shownLevelNumber,
+  type TournamentState,
+} from '../tournament/engine'
 
 interface Props {
   state: TournamentState
@@ -75,7 +81,7 @@ export function AdjustHandsDialog({ state, onConfirm, onClose }: Props) {
             : `${delta > 0 ? '+' : '−'}${Math.abs(delta)} ${Math.abs(delta) === 1 ? 'mão' : 'mãos'}: `}
           {delta !== 0 && (
             <>
-              nível <strong>{level.number}</strong> ({chips(level.smallBlind)}/{chips(level.bigBlind)}),{' '}
+              nível <strong>{shownLevelNumber(state.formatId, level)}</strong> ({chips(level.smallBlind)}/{chips(level.bigBlind)}),{' '}
               {isLast
                 ? `${pos.handsInLevel} mãos no último nível`
                 : `${pos.handsInLevel} de ${format.handsPerLevel} mãos jogadas`}

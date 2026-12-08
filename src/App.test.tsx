@@ -74,6 +74,15 @@ describe('configuração', () => {
     expect(blinds()).toBe('15/30')
     expect(remainingText()).toBe('Faltam 12 mãos')
   })
+
+  it('o formato de 6 começa mostrando o nível 1, mesmo com os blinds 15/30', () => {
+    startTournament('6 jogadores')
+    expect(document.querySelector('.level__label')?.textContent).toContain('Nível 1')
+    expect(screen.getByText('Fim previsto (nível 15)')).toBeTruthy()
+    for (let i = 0; i < 12; i++) playHand()
+    expect(blinds()).toBe('20/40')
+    expect(document.querySelector('.level__label')?.textContent).toContain('Nível 2')
+  })
 })
 
 describe('contador de mãos', () => {
